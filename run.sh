@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts everything: the accounting API (mock), the intake server and the review screen.
-#   ./run.sh          fresh start: the mock API forgets its invoices on restart, so ours are cleared too
-#   ./run.sh --keep   keep the documents from the last run
+#   ./run.sh           processed invoices are kept, so only new files are read
+#   ./run.sh --fresh   delete them and read everything again
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -15,6 +15,8 @@ if [ ! -f .venv/.ready ] || [ requirements.txt -nt .venv/.ready ]; then
   touch .venv/.ready
 fi
 
+[ "${1:-}" = "--fresh" ] && rm -rf data
+
 api_pid=""
 trap '[ -n "$api_pid" ] && kill "$api_pid" 2>/dev/null || true' EXIT
 
@@ -26,7 +28,8 @@ else
   api_pid=$!
   for _ in 1 2 3 4 5 6 7 8 9 10; do healthy && break; sleep 0.5; done
   healthy || { echo "The accounting API did not start. Is port 8080 in use?"; exit 1; }
-  [ "${1:-}" = "--keep" ] || rm -rf data
+  # The mock API starts empty every time. Tell the server to put our registered invoices back.
+  export ACCOUNTING_WAS_RESET=1
 fi
 
 PORT="${PORT:-$(.venv/bin/python -c 'from app import config; import os; print(os.getenv("PORT") or 8000)')}"

@@ -5,7 +5,7 @@ registers the clean ones in the accounting system, and gives the rest to a perso
 
 The reasoning behind it is in [SUBMISSION.md](SUBMISSION.md).
 
-![Reviewing a handwritten change of due date](docs/1-handwritten-due-date.png)
+![Five invoices need a decision, seven are registered](docs/1-home.png)
 
 ## Start it
 
@@ -15,7 +15,7 @@ The reasoning behind it is in [SUBMISSION.md](SUBMISSION.md).
 
 Then open <http://localhost:8000>. You need Python 3.10 or newer on Linux or macOS. The first start installs the Python
 packages into `.venv`. The script starts the accounting API on port 8080 (or uses yours if it is already running),
-then reads everything in `invoices/`.
+then reads everything in `invoices/`, several at once (about 3 minutes for the 12 samples with the local model).
 
 | You have | What happens |
 |---|---|
@@ -23,8 +23,13 @@ then reads everything in `invoices/`.
 | No Ollama | The 12 samples use saved, unedited answers from that same model. Checks, registration and review still run live. A new file cannot be read and goes to a person |
 | A Gemini key | Set `READER=gemini` and `GEMINI_API_KEY` in `.env` (see `.env.example`) |
 
-`./run.sh` starts clean every time, because the mock API forgets its invoices when it stops. `./run.sh --keep` keeps
-the previous documents.
+Results are kept in `data/`, so the next start reads only new files. The mock API forgets its invoices when it stops;
+the registered ones are sent to it again. `./run.sh --fresh` deletes everything and starts over.
+
+**Add your own invoices** by dropping files on the first page. `samples/new_invoice.pdf` is one the system has not seen:
+it should register by itself. Adding the same file twice is noticed.
+
+**Language:** the switch at the top right changes everything between 日本語 and English.
 
 ## What you should see
 
@@ -50,7 +55,7 @@ PDF / scan ─▶ page images ─▶ AI reader ────────▶ text 
 | `app/accounting.py` | Accounting API client and its constraints |
 | `app/pipeline.py` | The flow, and what a person may do |
 | `app/store.py` | SQLite documents and history |
-| `web/` | React review screen. `web/dist` is committed, so Node is not needed to run it |
+| `web/` | React screen in Japanese and English (`src/i18n.tsx`). `web/dist` is committed, so Node is not needed to run it |
 
 ## Test and measure
 

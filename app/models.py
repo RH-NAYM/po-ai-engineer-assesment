@@ -82,3 +82,4 @@ class Finding(BaseModel):
     level: Literal["block", "review"]
     field: str
     message: str
+    message_ja: str = ""

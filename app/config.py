@@ -18,6 +18,11 @@ OLLAMA_TIMEOUT_S = int(_env("OLLAMA_TIMEOUT_S", "300"))
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
 GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-3.8-flash")
 
+# Invoices read at the same time. The graphics card is the limit for a local model: 3 measured about 20% faster than 1.
+READ_WORKERS = int(_env("READ_WORKERS", "3"))
+# Set by run.sh when it has just started the mock API, which begins empty
+ACCOUNTING_WAS_RESET = _env("ACCOUNTING_WAS_RESET", "") == "1"
+
 AUTO_REGISTER = _env("AUTO_REGISTER", "true").lower() == "true"
 ACCOUNTING_URL = _env("ACCOUNTING_URL", "http://localhost:8080")
 ACCOUNTING_API_KEY = _env("ACCOUNTING_API_KEY", "demo-key-1234")

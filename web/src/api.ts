@@ -1,5 +1,5 @@
-export type Status = "queued" | "reading" | "review" | "registered" | "rejected";
-export type Finding = { code: string; level: "block" | "review"; field: string; message: string };
+export type Status = "queued" | "reading" | "read" | "review" | "registered" | "rejected";
+export type Finding = { code: string; level: "block" | "review"; field: string; message: string; message_ja: string };
 export type Line = {
   description: string;
   quantity: number | null;
@@ -33,8 +33,10 @@ export type Row = {
   findings: Finding[];
   supplier_name: string;
   invoice_number: string;
+  issue_date: string | null;
   due_date: string | null;
   total: number | null;
+  pages: number;
 };
 export type Doc = {
   id: number;
@@ -58,16 +60,25 @@ export type System = {
   partners: { code: string; name: string }[];
 };
 
+/** An error the person sees, in both languages, so it follows the language switch. */
+export class AppError extends Error {
+  constructor(public en: string, public ja: string) {
+    super(en);
+  }
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, init);
   } catch {
-    throw new Error("The intake server is not responding. Check that it is still running.");
+    throw new AppError("The intake server is not responding. Check that it is still running.", "サーバーから応答がありません。起動しているか確認してください。");
   }
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(typeof body?.detail === "string" ? body.detail : `The server answered ${response.status}.`);
+    const detail = body?.detail;
+    if (detail?.en) throw new AppError(detail.en, detail.ja);
+    throw new AppError(`The server answered with error ${response.status}.`, `サーバーエラーが発生しました（${response.status}）。`);
   }
   return body as T;
 }
@@ -86,6 +97,7 @@ export const api = {
   recheck: (id: number) => call<Doc>(`/invoices/${id}/recheck`, send("POST")),
   approve: (id: number, confirmed: string[]) => call<Doc>(`/invoices/${id}/approve`, send("POST", { confirmed })),
   reject: (id: number, reason: string) => call<Doc>(`/invoices/${id}/reject`, send("POST", { reason })),
+  sendAgain: () => call<System>("/send-again", send("POST")),
   upload: (file: File) => {
     const form = new FormData();
     form.append("file", file);
@@ -93,4 +105,3 @@ export const api = {
   },
 };
 
-export const yen = (value: number | null) => (value === null ? "" : `¥${value.toLocaleString("en-US")}`);

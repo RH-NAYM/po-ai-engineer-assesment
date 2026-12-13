@@ -1,5 +1,4 @@
 import logging
-import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -30,8 +29,10 @@ def create_app(pipeline=None):
     async def lifespan(app):
         app.state.pipeline = pipeline or Pipeline()
         if pipeline is None:
+            if config.ACCOUNTING_WAS_RESET:
+                app.state.pipeline.send_again("system")
             app.state.pipeline.receive_folder(config.INBOX_DIR)
-            threading.Thread(target=app.state.pipeline.run_forever, daemon=True).start()
+            app.state.pipeline.start_workers()
         yield
 
     app = FastAPI(title="Invoice intake", lifespan=lifespan)
@@ -52,18 +53,18 @@ def create_app(pipeline=None):
         except KeyError:
             raise HTTPException(404, "No such invoice")
         except NotAllowed as exc:
-            raise HTTPException(409, str(exc))
+            raise HTTPException(409, {"en": exc.english, "ja": exc.japanese})
         return detail(doc_id)
 
     @app.get("/api/invoices")
     def list_invoices():
-        keys = ("id", "filename", "status", "route", "accounting_id", "findings", "seconds", "reader")
+        keys = ("id", "filename", "status", "route", "accounting_id", "findings", "seconds", "reader", "pages", "created")
         rows = []
         for doc in pipe().store.all():
             invoice = doc["invoice"] or Invoice()
             rows.append(
                 {k: doc[k] for k in keys}
-                | {k: getattr(invoice, k) for k in ("supplier_name", "invoice_number", "due_date", "total")}
+                | {k: getattr(invoice, k) for k in ("supplier_name", "invoice_number", "issue_date", "due_date", "total")}
             )
         return rows
 
@@ -81,9 +82,21 @@ def create_app(pipeline=None):
             "partners": [{"code": p["partner_code"], "name": p["name"]} for p in partners],
         }
 
+    @app.post("/api/send-again")
+    def send_again():
+        try:
+            pipe().send_again(ACTOR)
+        except AccountingError as exc:
+            raise HTTPException(503, {"en": exc.message, "ja": exc.message_ja})
+        return status()
+
     @app.get("/api/invoices/{doc_id}")
     def get_invoice(doc_id: int):
         return detail(doc_id)
+
+    @app.get("/api/invoices/{doc_id}/thumbnail")
+    def get_thumbnail(doc_id: int):
+        return get_page(doc_id, "thumb")
 
     @app.get("/api/invoices/{doc_id}/pages/{number}")
     def get_page(doc_id: int, number: int):
@@ -107,14 +120,17 @@ def create_app(pipeline=None):
     @app.post("/api/invoices/{doc_id}/reject")
     def reject(doc_id: int, rejection: Rejection):
         if not rejection.reason.strip():
-            raise HTTPException(422, "Please give a reason")
+            raise HTTPException(422, {"en": "Please give a reason.", "ja": "理由を入力してください。"})
         return act(pipe().reject, doc_id, rejection.reason.strip())
 
     @app.post("/api/upload")
     def upload(file: UploadFile):
         data = file.file.read(config.MAX_FILE_MB * 1024 * 1024 + 1)
         if len(data) > config.MAX_FILE_MB * 1024 * 1024:
-            raise HTTPException(413, f"File is larger than {config.MAX_FILE_MB} MB")
+            raise HTTPException(413, {
+                "en": f"The file is larger than {config.MAX_FILE_MB} MB.",
+                "ja": f"ファイルが{config.MAX_FILE_MB}MBを超えています。",
+            })
         doc, is_new = pipe().receive(file.filename or "upload", data, ACTOR)
         return {"id": doc["id"], "new": is_new}
 

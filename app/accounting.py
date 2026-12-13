@@ -11,14 +11,19 @@ TAX_CODES = {10: "T10", 8: "T08"}
 
 
 class AccountingError(Exception):
-    def __init__(self, code, message, details=None):
+    def __init__(self, code, message, details=None, message_ja=""):
         super().__init__(message)
         self.code, self.message, self.details = code, message, details
+        self.message_ja = message_ja or message
 
 
 class Unreachable(AccountingError):
     def __init__(self):
-        super().__init__("UNREACHABLE", "The accounting system is not responding. Nothing is lost; try again later.")
+        super().__init__(
+            "UNREACHABLE",
+            "The accounting system is not responding. Nothing is lost; try again later.",
+            message_ja="会計システムから応答がありません。データは失われていません。しばらくしてからもう一度お試しください。",
+        )
 
 
 def api_tax(taxable, rate):
@@ -63,7 +68,12 @@ class AccountingClient:
         stored = self._find(payload)
         keys = ("issue_date", "due_date", "subtotal", "tax_amount", "total_amount")
         if stored is None or any(stored[k] != payload[k] for k in keys):
-            raise AccountingError("READ_BACK_MISMATCH", "The stored record differs from what was sent.", stored)
+            raise AccountingError(
+                "READ_BACK_MISMATCH",
+                "The stored record differs from what was sent.",
+                stored,
+                "登録された内容が送信した内容と一致しません。",
+            )
         return record
 
     def _find(self, payload):

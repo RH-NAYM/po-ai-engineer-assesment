@@ -5,7 +5,7 @@ import pytest
 
 from app import config
 from app.accounting import AccountingClient, AccountingError, Unreachable, build_payload
-from app.pipeline import NotAllowed
+from app.pipeline import NotAllowed, Pipeline
 from app.readers import ReaderError
 
 
@@ -140,3 +140,34 @@ def test_accounting_restart_is_noticed(pipeline, accounting):
     process(pipeline)
     accounting._call("DELETE", "/invoices")
     assert len(pipeline.missing_in_accounting()) == 7
+
+
+def test_original_wins_even_when_its_scan_is_read_first(pipeline):
+    """Workers finish in any order; decisions still follow the order of arrival."""
+    original, _ = pipeline.receive("01.pdf", (config.INBOX_DIR / "invoice_01.pdf").read_bytes())
+    scan, _ = pipeline.receive("07.jpg", (config.INBOX_DIR / "invoice_07.jpg").read_bytes())
+    first, second = pipeline.store.claim_next(), pipeline.store.claim_next()
+    assert (first["id"], second["id"], pipeline.store.claim_next()) == (original["id"], scan["id"], None)
+    pipeline._read(second)
+    pipeline._decide_in_order()
+    assert pipeline.store.get(scan["id"])["status"] == "read"
+    pipeline._read(first)
+    pipeline._decide_in_order()
+    assert pipeline.store.get(original["id"])["status"] == "registered"
+    assert codes(pipeline.store.get(scan["id"])) == {"DUPLICATE"}
+
+
+def test_restart_keeps_documents_and_refills_an_emptied_accounting_system(pipeline, accounting):
+    process(pipeline)
+    accounting._call("DELETE", "/invoices")
+    restarted = Pipeline(data_dir=pipeline.data_dir, accounting=accounting, reader=pipeline.reader)
+    restarted.send_again("system")
+    restarted.receive_folder(config.INBOX_DIR)
+    assert not restarted.process_next()  # nothing is read a second time
+    assert len(accounting.invoices()) == 7 and restarted.missing_in_accounting() == []
+
+
+def test_every_finding_is_in_both_languages(pipeline):
+    for doc in process(pipeline).values():
+        for finding in doc["findings"]:
+            assert finding.message_ja and finding.message_ja != finding.message

@@ -17,7 +17,12 @@ log = logging.getLogger("invoice-intake")
 
 
 class NotAllowed(Exception):
-    pass
+    def __init__(self, english, japanese):
+        super().__init__(english)
+        self.english, self.japanese = english, japanese
+
+
+STATUS_JA = {"registered": "登録済み", "rejected": "却下済み"}
 
 
 class Pipeline:
@@ -32,6 +37,7 @@ class Pipeline:
         # Checking for duplicates and registering must not interleave between two invoices
         self._register_lock = threading.RLock()
         self._wake = threading.Event()
+        self._decide_in_order()  # readings finished just before the last stop
 
     # -- intake -------------------------------------------------------------------------------------------
 
@@ -43,9 +49,9 @@ class Pipeline:
         if doc_id is None:
             existing = self.store.by_hash(sha256)
             if existing["filename"] != filename:
-                self.store.log(existing["id"], actor, "Same file received again", filename)
+                self.store.log(existing["id"], actor, "same_file", filename)
             return existing, False
-        self.store.log(doc_id, actor, "Received", filename)
+        self.store.log(doc_id, actor, "received", filename)
         self._wake.set()
         return self.store.get(doc_id), True
 
@@ -54,14 +60,18 @@ class Pipeline:
             if path.suffix.lower() in {".pdf", ".jpg", ".jpeg", ".png"}:
                 self.receive(path.name, path.read_bytes())
 
-    def run_forever(self):
+    def start_workers(self):
+        for _ in range(config.READ_WORKERS):
+            threading.Thread(target=self._work, daemon=True).start()
+
+    def _work(self):
         while True:
             if not self.process_next():
                 self._wake.wait(timeout=5)
                 self._wake.clear()
 
     def process_next(self):
-        doc = self.store.next_queued()
+        doc = self.store.claim_next()
         if doc is None:
             return False
         try:
@@ -69,15 +79,30 @@ class Pipeline:
         except Exception as exc:  # one bad file must never stop the queue
             log.exception("document %s failed", doc["id"])
             self._read_failed(doc, f"Unexpected error: {type(exc).__name__}")
+        self._decide_in_order()
         return True
+
+    def _decide_in_order(self):
+        """Reading runs in parallel, deciding does not: an invoice waits until all earlier ones are read. Otherwise
+        a quick scan could be registered before the slower original, and the original be called the duplicate."""
+        with self._register_lock:
+            for doc in self.store.all():
+                if doc["status"] in ("queued", "reading"):
+                    return
+                if doc["status"] == "read":
+                    findings = self.check(doc["id"])
+                    if not findings and config.AUTO_REGISTER:
+                        self._register(doc["id"], actor="system", route="auto")
 
     def _read(self, doc):
         doc_id = doc["id"]
-        self.store.update(doc_id, status="reading")
         try:
             pages = load_pages((self.files / doc["sha256"]).read_bytes())
             for number, page in enumerate(pages, 1):
                 page.image.save(self.images / f"{doc_id}-{number}.jpg", "JPEG", quality=88)
+            thumbnail = pages[0].image.copy()
+            thumbnail.thumbnail((200, 280))
+            thumbnail.save(self.images / f"{doc_id}-thumb.jpg", "JPEG", quality=80)
             self.store.update(
                 doc_id,
                 pages=len(pages),
@@ -93,8 +118,10 @@ class Pipeline:
             self._match_partner(invoice)
         except AccountingError:
             pass  # check() reports that accounting is down
+        self.store.log(doc_id, "AI", "read", f"{result.reader}, {result.seconds:.0f} s")
         self.store.update(
             doc_id,
+            status="read",
             reader=result.reader,
             seconds=result.seconds,
             input_tokens=result.input_tokens,
@@ -102,11 +129,6 @@ class Pipeline:
             original=invoice,
             invoice=invoice,
         )
-        self.store.log(doc_id, "AI", "Read the invoice", f"{result.reader}, {result.seconds:.0f} s")
-        with self._register_lock:
-            findings = self.check(doc_id)
-            if not findings and config.AUTO_REGISTER:
-                self._register(doc_id, actor="system", route="auto")
 
     def _ask_reader(self, images, sha256):
         try:
@@ -116,9 +138,15 @@ class Pipeline:
 
     def _read_failed(self, doc, reason):
         """The person still gets the image and an empty form, so the invoice is not lost."""
-        finding = Finding(code="READ_FAILED", level="block", field="file", message=f"{reason}. Type it in, or reject it.")
+        finding = Finding(
+            code="READ_FAILED",
+            level="block",
+            field="file",
+            message=f"This file could not be read ({reason}). Type in the details, or reject it.",
+            message_ja=f"このファイルを読み取れませんでした（{reason}）。内容を入力するか、却下してください。",
+        )
         self.store.update(doc["id"], status="review", original=None, invoice=Invoice(), findings=[finding])
-        self.store.log(doc["id"], "system", "Could not be read", reason)
+        self.store.log(doc["id"], "system", "read_failed", reason)
 
     def _match_partner(self, invoice):
         master = self.accounting.partners()
@@ -157,10 +185,10 @@ class Pipeline:
             record = self.accounting.register(build_payload(doc["invoice"]))
         except AccountingError as exc:
             self.store.update(doc_id, status="review", findings=[*doc["findings"], _api_finding(exc)])
-            self.store.log(doc_id, "accounting", f"Refused: {exc.code}", exc.message)
+            self.store.log(doc_id, "accounting", "refused", (exc.message, exc.message_ja))
             return False
         self.store.update(doc_id, status="registered", route=route, accounting_id=record["accounting_id"])
-        self.store.log(doc_id, actor, "Registered", f"{record['accounting_id']}, read back and compared")
+        self.store.log(doc_id, actor, "registered", record["accounting_id"])
         return True
 
     # -- what a person can do -----------------------------------------------------------------------------
@@ -170,7 +198,10 @@ class Pipeline:
         if doc is None:
             raise KeyError(doc_id)
         if doc["status"] != "review":
-            raise NotAllowed(f"This invoice is {doc['status']} and can no longer be changed.")
+            raise NotAllowed(
+                f"This invoice is already {doc['status']} and can no longer be changed.",
+                f"この請求書は{STATUS_JA.get(doc['status'], '処理中')}のため、変更できません。",
+            )
         return doc
 
     def correct(self, doc_id, invoice: Invoice, actor):
@@ -179,7 +210,7 @@ class Pipeline:
             changes = _changes(before, invoice)
             if changes:
                 self.store.update(doc_id, invoice=invoice)
-                self.store.log(doc_id, actor, "Corrected", "; ".join(changes))
+                self.store.log(doc_id, actor, "corrected", "; ".join(changes))
             self.check(doc_id)
 
     def recheck(self, doc_id, actor):
@@ -193,7 +224,7 @@ class Pipeline:
                 except AccountingError:
                     pass
             self.check(doc_id)
-            self.store.log(doc_id, actor, "Checked again")
+            self.store.log(doc_id, actor, "rechecked")
 
     def approve(self, doc_id, confirmed, actor):
         """`confirmed` holds the messages the person ticked. All current findings must be among them, so
@@ -202,41 +233,62 @@ class Pipeline:
             self._in_review(doc_id)
             findings = self.check(doc_id)
             if any(f.level == "block" for f in findings):
-                raise NotAllowed("There are still problems that must be fixed first.")
+                raise NotAllowed(
+                    "There are still problems that must be fixed first.", "先に解決が必要な問題が残っています。"
+                )
             if any(f.message not in confirmed for f in findings):
-                raise NotAllowed("Please confirm every point before approving.")
+                raise NotAllowed(
+                    "Please confirm every point before registering.", "登録する前に、すべての項目を確認してください。"
+                )
             if findings:
-                self.store.log(doc_id, actor, "Confirmed", " | ".join(f.message for f in findings))
+                pair = (" / ".join(f.message for f in findings), " / ".join(f.message_ja for f in findings))
+                self.store.log(doc_id, actor, "confirmed", pair)
             if not self._register(doc_id, actor, route="person"):
-                raise NotAllowed(self.store.get(doc_id)["findings"][-1].message)
+                refusal = self.store.get(doc_id)["findings"][-1]
+                raise NotAllowed(refusal.message, refusal.message_ja)
 
     def reject(self, doc_id, reason, actor):
         with self._register_lock:
             self._in_review(doc_id)
             self.store.update(doc_id, status="rejected")
-            self.store.log(doc_id, actor, "Rejected", reason)
+            self.store.log(doc_id, actor, "rejected", reason)
 
     def missing_in_accounting(self):
         """Documents we marked registered that accounting does not have, or holds with another total."""
-        records = {r["accounting_id"]: r for r in self.accounting.invoices()}
-        missing = []
-        for doc in self.store.all():
-            if doc["status"] == "registered":
-                record, invoice = records.get(doc["accounting_id"]), doc["invoice"]
-                if (
-                    record is None
-                    or record["invoice_number"] != invoice.invoice_number
-                    or record["total_amount"] != invoice.total
-                ):
-                    missing.append(doc["id"])
-        return missing
+        totals = {(r["partner_code"], r["invoice_number"]): r["total_amount"] for r in self.accounting.invoices()}
+        return [
+            doc["id"]
+            for doc in self.store.all()
+            if doc["status"] == "registered"
+            and totals.get((doc["invoice"].partner_code, doc["invoice"].invoice_number)) != doc["invoice"].total
+        ]
+
+    def send_again(self, actor):
+        """Put back what accounting lost. Never automatic against a real system: someone may have removed it on
+        purpose. An invoice that is there with another total is refused by the API as a duplicate and stays listed."""
+        with self._register_lock:
+            for doc_id in self.missing_in_accounting():
+                try:
+                    record = self.accounting.register(build_payload(self.store.get(doc_id)["invoice"]))
+                except AccountingError as exc:
+                    self.store.log(doc_id, "accounting", "refused", (exc.message, exc.message_ja))
+                    continue
+                self.store.update(doc_id, accounting_id=record["accounting_id"])
+                self.store.log(doc_id, actor, "sent_again", record["accounting_id"])
 
 
 def _api_finding(exc):
-    level = "block"
     if isinstance(exc, Unreachable):
-        return Finding(code="UNREACHABLE", level=level, field="accounting", message=exc.message)
-    return Finding(code=exc.code, level=level, field="accounting", message=f"Accounting refused it: {exc.message}")
+        return Finding(
+            code=exc.code, level="block", field="accounting", message=exc.message, message_ja=exc.message_ja
+        )
+    return Finding(
+        code=exc.code,
+        level="block",
+        field="accounting",
+        message=f"Accounting refused it: {exc.message}",
+        message_ja=f"会計システムに拒否されました：{exc.message_ja}",
+    )
 
 
 def _changes(before, after):

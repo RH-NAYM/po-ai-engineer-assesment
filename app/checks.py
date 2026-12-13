@@ -18,13 +18,14 @@ MAX_PAYMENT_DAYS = 180
 LUMP_SUM_UNITS = {"式", "一式"}  # rows that normally carry no quantity or unit price
 
 REQUIRED = {
-    "supplier_name": "Supplier",
-    "invoice_number": "Invoice number",
-    "issue_date": "Issue date",
-    "due_date": "Due date",
-    "subtotal": "Subtotal",
-    "total": "Total",
+    "supplier_name": ("Supplier", "請求元"),
+    "invoice_number": ("Invoice number", "請求書番号"),
+    "issue_date": ("Issue date", "発行日"),
+    "due_date": ("Due date", "お支払期日"),
+    "subtotal": ("Subtotal", "小計"),
+    "total": ("Total", "合計"),
 }
+CELLS = {"quantity": ("quantity", "数量"), "unit_price": ("unit price", "単価"), "amount": ("amount", "金額")}
 
 
 @dataclass
@@ -44,13 +45,14 @@ def yen(value):
 
 
 def run_checks(invoice: Invoice, ctx: Context) -> list[Finding]:
+    """Every message is written in English and Japanese, side by side, so they cannot drift apart."""
     findings = []
 
-    def block(code, where, message):
-        findings.append(Finding(code=code, level="block", field=where, message=message))
+    def block(code, where, english, japanese):
+        findings.append(Finding(code=code, level="block", field=where, message=english, message_ja=japanese))
 
-    def review(code, where, message):
-        findings.append(Finding(code=code, level="review", field=where, message=message))
+    def review(code, where, english, japanese):
+        findings.append(Finding(code=code, level="review", field=where, message=english, message_ja=japanese))
 
     _required(invoice, block)
     _dates(invoice, block, review)
@@ -61,26 +63,37 @@ def run_checks(invoice: Invoice, ctx: Context) -> list[Finding]:
     _second_reader(invoice, ctx, review)
     _bank_account(invoice, ctx, review)
     if invoice.addressee and squash(config.OUR_COMPANY) not in squash(invoice.addressee):
-        review("ADDRESSEE", "addressee", f"Addressed to {invoice.addressee}, not to {config.OUR_COMPANY}.")
+        review(
+            "ADDRESSEE",
+            "addressee",
+            f"Addressed to {invoice.addressee}, not to {config.OUR_COMPANY}.",
+            f"宛先が「{invoice.addressee}」です。{config.OUR_COMPANY}宛ではありません。",
+        )
     return findings
 
 
 def _required(invoice, block):
-    for name, label in REQUIRED.items():
+    for name, (en, ja) in REQUIRED.items():
         if getattr(invoice, name) in (None, ""):
-            block("MISSING", name, f"{label} could not be read. Please enter it.")
+            block("MISSING", name, f"{en} could not be read. Please enter it.", f"{ja}を読み取れませんでした。入力してください。")
     if not invoice.lines:
-        block("MISSING", "lines", "No invoice lines were read.")
+        block("MISSING", "lines", "No invoice lines were read.", "明細を読み取れませんでした。")
     if not invoice.taxes:
-        block("MISSING", "taxes", "No consumption tax row was read.")
+        block("MISSING", "taxes", "No consumption tax row was read.", "消費税の行を読み取れませんでした。")
     for i, line in enumerate(invoice.lines):
+        n = i + 1
         if line.amount is None:
-            block("MISSING", f"lines.{i}.amount", f"Line {i + 1}: amount could not be read.")
+            block("MISSING", f"lines.{i}.amount", f"Line {n}: amount could not be read.", f"明細{n}行目：金額を読み取れませんでした。")
         if not line.description:
-            block("MISSING", f"lines.{i}.description", f"Line {i + 1}: description is empty.")
+            block("MISSING", f"lines.{i}.description", f"Line {n}: description is empty.", f"明細{n}行目：品名が空です。")
         if line.tax_rate not in TAX_CODES:
-            rate = "unknown" if line.tax_rate is None else f"{line.tax_rate}%"
-            block("TAX_RATE", f"lines.{i}.tax_rate", f"Line {i + 1}: tax rate is {rate}; accounting accepts 10% or 8%.")
+            known = line.tax_rate is not None
+            block(
+                "TAX_RATE",
+                f"lines.{i}.tax_rate",
+                f"Line {n}: tax rate is {f'{line.tax_rate}%' if known else 'unknown'}; accounting accepts 10% or 8%.",
+                f"明細{n}行目：税率が{f'{line.tax_rate}%' if known else '不明'}です。会計システムは10%と8%のみ受け付けます。",
+            )
 
 
 def _dates(invoice, block, review):
@@ -90,17 +103,18 @@ def _dates(invoice, block, review):
         if value:
             days[name] = parse_date(value)
             if days[name] != value:
-                block("DATE", name, f"{value} is not a valid date (YYYY-MM-DD).")
+                block("DATE", name, f"{value} is not a valid date.", f"{value}は正しい日付ではありません。")
                 return
     if len(days) < 2:
         return
     issued, due = (date.fromisoformat(days[n]) for n in ("issue_date", "due_date"))
-    if due < issued:
-        block("DATE", "due_date", "The due date is before the issue date.")
+    gap = (due - issued).days
+    if gap < 0:
+        block("DATE", "due_date", "The due date is before the issue date.", "お支払期日が発行日より前になっています。")
     elif due - issued > timedelta(days=MAX_PAYMENT_DAYS):
-        review("DATE", "due_date", f"The due date is {(due - issued).days} days after the issue date.")
+        review("DATE", "due_date", f"The due date is {gap} days after the issue date.", f"お支払期日が発行日の{gap}日後です。")
     if issued > date.today():
-        review("DATE", "issue_date", "The issue date is in the future.")
+        review("DATE", "issue_date", "The issue date is in the future.", "発行日が未来の日付です。")
 
 
 def _partner(invoice, ctx, block, review):
@@ -110,8 +124,10 @@ def _partner(invoice, ctx, block, review):
         block(
             "PARTNER_NOT_FOUND",
             "partner_code",
-            f"{invoice.supplier_name or 'This supplier'} is not in the accounting partner master. Ask accounting to "
-            "add the supplier, then check again. Do not book it under another supplier.",
+            f"{invoice.supplier_name or 'This supplier'} is not in the accounting supplier list. Ask accounting to "
+            "add it, then check again. Do not book it under another supplier.",
+            f"「{invoice.supplier_name or 'この請求元'}」は会計システムの取引先マスタにありません。経理担当者に登録を依頼し、"
+            "その後「再チェック」を押してください。別の取引先では登録しないでください。",
         )
         return
     named = partners.by_name(invoice.supplier_name, ctx.partners)
@@ -122,56 +138,87 @@ def _partner(invoice, ctx, block, review):
             "partner_code",
             f"Matched to {chosen['name']}, but the printed name ({invoice.supplier_name or 'blank'}) and registration "
             f"number ({invoice.registration_no or 'blank'}) do not both confirm it.",
+            f"{chosen['name']}と判定しましたが、記載の名称（{invoice.supplier_name or '空欄'}）と登録番号"
+            f"（{invoice.registration_no or '空欄'}）の両方では確認できません。",
         )
 
 
 def _amounts(invoice, block, review):
     for i, line in enumerate(invoice.lines):
+        n = i + 1
         if None not in (line.quantity, line.unit_price, line.amount):
             # Under 1 yen apart is rounding of a fractional quantity or price
             if abs(line.quantity * line.unit_price - line.amount) >= 1:
+                product = f"{line.quantity:,} x {line.unit_price:,}"
                 review(
                     "LINE_MATH",
                     f"lines.{i}.amount",
-                    f"Line {i + 1}: {line.quantity:,} x {line.unit_price:,} is not {yen(line.amount)}.",
+                    f"Line {n}: {product} is not {yen(line.amount)}.",
+                    f"明細{n}行目：{product} が {yen(line.amount)} と一致しません。",
                 )
         elif line.amount is not None and (line.quantity is not None or line.unit not in LUMP_SUM_UNITS):
             # Sums still agree when a quantity is dropped, so nothing else would notice
             review(
                 "LINE_INCOMPLETE",
                 f"lines.{i}.quantity",
-                f"Line {i + 1}: quantity or unit price is missing. Check whether it is blank on the paper.",
+                f"Line {n}: quantity or unit price is missing. Check whether it is blank on the paper.",
+                f"明細{n}行目：数量または単価がありません。請求書でも空欄か確認してください。",
             )
     if not invoice.lines or any(x.amount is None or x.tax_rate not in TAX_CODES for x in invoice.lines):
         return  # reported as missing; sums would only add noise
 
     subtotal = sum(x.amount for x in invoice.lines)
     if invoice.subtotal is not None and invoice.subtotal != subtotal:
-        block("SUBTOTAL", "subtotal", f"Lines add up to {yen(subtotal)}, but the subtotal is {yen(invoice.subtotal)}. "
-              "A line may be missing or misread.")
+        block(
+            "SUBTOTAL",
+            "subtotal",
+            f"Lines add up to {yen(subtotal)}, but the subtotal is {yen(invoice.subtotal)}. A line may be missing or misread.",
+            f"明細の合計は{yen(subtotal)}ですが、小計は{yen(invoice.subtotal)}です。明細の抜けか読み違いの可能性があります。",
+        )
 
     by_rate = {}
     for line in invoice.lines:
         by_rate[line.tax_rate] = by_rate.get(line.tax_rate, 0) + line.amount
     printed = {t.rate: t for t in invoice.taxes}
     if len(printed) != len(invoice.taxes) or set(printed) != set(by_rate):
-        block("TAX", "taxes", "The tax rows do not match the tax rates used on the lines.")
+        block(
+            "TAX",
+            "taxes",
+            "The tax rows do not match the tax rates used on the lines.",
+            "消費税の行と、明細の税率が対応していません。",
+        )
         return
     for rate, base in sorted(by_rate.items()):
         row, expected = printed[rate], api_tax(base, rate)
         if row.taxable is not None and row.taxable != base:
-            review("TAX", "taxes", f"{rate}% lines add up to {yen(base)}, but the tax row says {yen(row.taxable)}.")
+            review(
+                "TAX",
+                "taxes",
+                f"{rate}% lines add up to {yen(base)}, but the tax row says {yen(row.taxable)}.",
+                f"{rate}%の明細の合計は{yen(base)}ですが、消費税の対象額は{yen(row.taxable)}です。",
+            )
         if row.tax != expected:
-            shown = "unreadable" if row.tax is None else yen(row.tax)
-            block("TAX", "taxes", f"{rate}% tax on {yen(base)} is {yen(expected)} rounded down, the only value "
-                  f"accounting accepts. The invoice says {shown}.")
+            block(
+                "TAX",
+                "taxes",
+                f"{rate}% tax on {yen(base)} is {yen(expected)} rounded down, the only value accounting accepts. "
+                f"The invoice says {'nothing readable' if row.tax is None else yen(row.tax)}.",
+                f"{yen(base)}に対する{rate}%の消費税は{yen(expected)}（切り捨て）で、会計システムはこの金額のみ受け付けます。"
+                f"請求書の記載は{'読み取れません' if row.tax is None else yen(row.tax) + 'です'}。",
+            )
     if any(t.tax is None for t in invoice.taxes):
         return
     total = subtotal + sum(t.tax for t in invoice.taxes)
     if invoice.total is not None and invoice.total != total:
-        block("TOTAL", "total", f"Subtotal plus tax is {yen(total)}, but the invoice says {yen(invoice.total)} "
-              f"(difference {yen(abs(invoice.total - total))}). Accounting only accepts {yen(total)}. Agree the amount "
-              "with the supplier before changing it.")
+        gap = yen(abs(invoice.total - total))
+        block(
+            "TOTAL",
+            "total",
+            f"Subtotal plus tax is {yen(total)}, but the invoice says {yen(invoice.total)} (difference {gap}). "
+            f"Accounting only accepts {yen(total)}. Agree the amount with the supplier before changing it.",
+            f"小計と消費税の合計は{yen(total)}ですが、請求書の合計は{yen(invoice.total)}です（差額{gap}）。"
+            f"会計システムは{yen(total)}のみ受け付けます。取引先に金額を確認してから修正してください。",
+        )
 
 
 def _duplicates(invoice, ctx, block, review):
@@ -186,25 +233,49 @@ def _duplicates(invoice, ctx, block, review):
         if other.partner_code != invoice.partner_code:
             continue
         if same_number(other.invoice_number):
-            block("DUPLICATE", "invoice_number", f"Same supplier and invoice number as document #{doc_id}. "
-                  "Registering it again would risk paying twice.")
+            block(
+                "DUPLICATE",
+                "invoice_number",
+                f"Same supplier and invoice number as document #{doc_id}. Registering it again would risk paying twice.",
+                f"書類 #{doc_id} と取引先・請求書番号が同じです。もう一度登録すると二重払いになるおそれがあります。",
+            )
             return
         if other.total == invoice.total and other.issue_date == invoice.issue_date:
-            review("POSSIBLE_DUPLICATE", "invoice_number", f"Same supplier, issue date and total as document "
-                   f"#{doc_id} ({other.invoice_number}), but a different invoice number.")
+            review(
+                "POSSIBLE_DUPLICATE",
+                "invoice_number",
+                f"Same supplier, issue date and total as document #{doc_id} ({other.invoice_number}), "
+                "but a different invoice number.",
+                f"書類 #{doc_id}（{other.invoice_number}）と取引先・発行日・合計が同じですが、請求書番号が異なります。",
+            )
     for record in ctx.registered:
         if record["partner_code"] == invoice.partner_code and same_number(record["invoice_number"]):
-            block("DUPLICATE", "invoice_number", f"Already in the accounting system as {record['accounting_id']}.")
+            found = record["accounting_id"]
+            block(
+                "DUPLICATE",
+                "invoice_number",
+                f"Already in the accounting system as {found}.",
+                f"会計システムに {found} として登録済みです。",
+            )
             return
 
 
 def _handwriting(invoice, ctx, review):
     if invoice.handwriting:
-        review("HANDWRITING", "handwriting", f"Handwritten: {' / '.join(invoice.handwriting)}. Decide whether it "
-               "changes the invoice, such as a new due date.")
+        notes = " / ".join(invoice.handwriting)
+        review(
+            "HANDWRITING",
+            "handwriting",
+            f"Handwritten: {notes}. Decide whether it changes the invoice, such as a new due date.",
+            f"手書き：{notes}。お支払期日の変更など、請求内容に影響するか確認してください。",
+        )
     elif ctx.has_ink:
-        review("HANDWRITING", "handwriting", "There is coloured pen or a stamp on the page that the AI did not read. "
-               "Please look at the image.")
+        review(
+            "HANDWRITING",
+            "handwriting",
+            "There is coloured pen or a stamp on the page that the AI did not read. Please look at the image.",
+            "AIが読み取れなかった色ペンの書き込みまたは印影があります。画像を確認してください。",
+        )
 
 
 def _second_reader(invoice, ctx, review):
@@ -217,27 +288,37 @@ def _second_reader(invoice, ctx, review):
     page_numbers = set(re.findall(r"\d+(?:\.\d+)?", re.sub(r",\s?", "", nfkc(ctx.page_text))))
     page_dates = set(filter(None, (parse_date(row) for row in ctx.page_text.splitlines())))
     before = ctx.original or invoice
+
+    def unconfirmed(where, english, japanese, value):
+        review(
+            "NOT_CONFIRMED",
+            where,
+            f"{english} {value} was not found by the second reader. Compare it with the image.",
+            f"{japanese}「{value}」を2つ目の読み取りで確認できませんでした。画像と見比べてください。",
+        )
+
     values = [
-        ("invoice_number", "Invoice number", invoice.invoice_number, before.invoice_number),
-        ("registration_no", "Registration number", invoice.registration_no, before.registration_no),
-        ("subtotal", "Subtotal", invoice.subtotal, before.subtotal),
-        ("total", "Total", invoice.total, before.total),
+        ("invoice_number", *REQUIRED["invoice_number"], invoice.invoice_number, before.invoice_number),
+        ("registration_no", "Registration number", "登録番号", invoice.registration_no, before.registration_no),
+        ("subtotal", *REQUIRED["subtotal"], invoice.subtotal, before.subtotal),
+        ("total", *REQUIRED["total"], invoice.total, before.total),
     ]
     if len(before.lines) == len(invoice.lines):
         for i, (line, old) in enumerate(zip(invoice.lines, before.lines)):
-            for key in ("quantity", "unit_price", "amount"):
-                label = f"Line {i + 1} {key.replace('_', ' ')}"
-                values.append((f"lines.{i}.{key}", label, getattr(line, key), getattr(old, key)))
-    for where, label, value, old in values:
+            for key, (en, ja) in CELLS.items():
+                values.append(
+                    (f"lines.{i}.{key}", f"Line {i + 1} {en}", f"明細{i + 1}行目の{ja}", getattr(line, key), getattr(old, key))
+                )
+    for where, en, ja, value, old in values:
         if value in (None, "") or value != old:
             continue
         found = squash(value) in text if isinstance(value, str) else str(abs(value)) in page_numbers
         if not found:
-            review("NOT_CONFIRMED", where, f"{label} {value} was not found by the second reader. Compare it with the image.")
-    for where, label in (("issue_date", "Issue date"), ("due_date", "Due date")):
+            unconfirmed(where, en, ja, value)
+    for where in ("issue_date", "due_date"):
         value = getattr(invoice, where)
         if value and value == getattr(before, where) and value not in page_dates:
-            review("NOT_CONFIRMED", where, f"{label} {value} was not found by the second reader. Compare it with the image.")
+            unconfirmed(where, *REQUIRED[where], value)
 
 
 def _bank_account(invoice, ctx, review):
@@ -246,8 +327,13 @@ def _bank_account(invoice, ctx, review):
     known = [(i, _digits(o.bank_details)) for i, o in ctx.earlier if o.partner_code == invoice.partner_code]
     known = [(i, d) for i, d in known if d]
     if digits and known and invoice.partner_code and digits != known[-1][1]:
-        review("BANK_CHANGED", "bank_details", f"The bank account differs from this supplier's earlier document "
-               f"#{known[-1][0]}. Confirm by phone, using a number you already have.")
+        review(
+            "BANK_CHANGED",
+            "bank_details",
+            f"The bank account differs from this supplier's earlier document #{known[-1][0]}. "
+            "Confirm by phone, using a number you already have.",
+            f"振込先が、この取引先の以前の書類 #{known[-1][0]} と異なります。すでに控えている電話番号に連絡して確認してください。",
+        )
 
 
 def _digits(text):

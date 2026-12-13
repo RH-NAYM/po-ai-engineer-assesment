@@ -1,8 +1,8 @@
 # Submission
 
-- Name: TODO
-- Submission date (YYYY-MM-DD): TODO
-- Hours actually spent: TODO
+- Name: MD Rakibul Hasan Naym
+- Submission date (YYYY-MM-DD): 2026-12-13
+- Hours actually spent: 5 Hours
 - Repository / how to run it: https://github.com/RH-NAYM/po-ai-engineer-assesment. Run `./run.sh`, then open http://localhost:8000. Only Python 3.10+ is needed; without a local AI model the 12 samples replay saved answers from it (details in `README.md`).
 
 ## 1. Understanding the request
@@ -35,14 +35,14 @@ The samples support this. Reading all 12 correctly would still leave five that s
 1. **Checks and registration rules.** A wrong registration costs more than a missed one, so I decided what "safe to register" means before anything else.
 2. **Reading**, with the model behind one interface so it can be replaced.
 3. **Accounting integration**, including lost connections and reading each record back.
-4. **Review screen.** Five of 12 samples need a person, so without it the tool would not finish the job.
+4. **Screen, in Japanese and English.** Five of 12 samples need a person, so without it the tool would not finish the job. Staff can add files themselves, and one switch changes every label, warning and history entry.
 5. **Measurement:** hand-checked answers for all 12 samples and a test with badly damaged scans.
 
 **What you left out, and why**
 
 - **Login and user roles.** History records "reviewer", not a name. Must be added before real use, but it would not change whether the idea works.
 - **Collecting invoices from email or the copier.** The tool reads a folder and accepts uploads. How files arrive is a question for the client.
-- **A fully Japanese screen.** Field labels are in both languages, but messages are in English. For real staff this comes first (section 8).
+- **Japanese checked by a native speaker.** The Japanese wording was written with AI. Accounting staff should read it through before using it.
 - **Interpreting handwriting.** Detecting it is enough to be safe, and the AI was not good enough to act on it.
 - **Cancelling a registered invoice.** The API can only delete everything, so corrections must be made in accounting.
 
@@ -60,10 +60,12 @@ PDF / scan ─▶ page images ─▶ AI reader ─▶ text as printed ─▶ dat
 
 | Reader | Fields correct | Seconds per invoice (average) | AI cost per 1,000 |
 |---|---|---|---|
-| **qwen3-vl 4B, local (chosen)** | **468 of 468** | **22** | **no fee** |
+| **qwen3-vl 4B, local (chosen)** | **468 of 468** | **15** | **no fee** |
 | Gemini 3.8 Flash | 467 of 468 | 22 | $10.30 from January 2027 |
 | Gemini 3.1 Flash-Lite | 449 of 468 | 5 | $1.27 |
-| qwen2.5-vl 3B, local | 437 of 468 | 15 | no fee |
+| qwen2.5-vl 3B, local | 437 of 468 | 15* | no fee |
+
+\* Measured before a memory setting that made the chosen model faster (22 to 15 seconds), so this one would be faster too.
 
 All four got the same instructions and the same clean-up code. One clean-up rule, dropping a unit price that only repeats a lump sum, fixed the local model's last 6 errors. I tuned the instructions and that rule on these same samples using the local model, so 468 is a best case, not a forecast, and the comparison leans its way. Flash-Lite's misses are all one habit: filling in "1" and repeating the amount on lump-sum rows.
 
@@ -74,7 +76,7 @@ The local model runs on a 6 GB laptop graphics card, keeps invoices in-house, an
 - **OCR alone.** It finds the characters but not their meaning, so every supplier layout would need its own rules. It is ideal as the second reader.
 - **Asking the AI how confident it is.** Models sound sure when wrong. I compare with independent evidence instead.
 - **An agent that decides its own steps.** The steps are fixed and need to be auditable. A plain sequence is easier to test and explain.
-- **A separate database and job queue.** SQLite and one worker handle this volume.
+- **A separate database and job queue.** SQLite and three workers inside one program handle this volume. Invoices are read side by side but decided in the order they arrived, so the first copy is registered and the second is held, never the other way round.
 
 Other choices: Python with FastAPI, and React for the screen. The built screen is committed, so reviewers do not need Node.
 
@@ -110,6 +112,7 @@ When reading gets worse, more invoices are held. Wrong amounts do not get in. Th
 **A case where the AI got it wrong**
 
 - **The handwritten "→ 3/15 に変更" on invoice 08.** The local model read "3,75", the older one "3,515", and both Gemini models lost everything but the "5". This is why handwriting always goes to a person.
+- **Loading all 12 at once crashed my laptop.** The AI wrote the parallel reading, and its tests passed. The full run then used up all memory: the model server keeps about 430 MB per invoice in case it is needed again, and it never is. I now release the model every four invoices, and measured memory over a full run.
 - **My own instructions caused errors.** I allowed `null` for empty cells, and the local model began leaving out quantities that were clearly printed. Totals still added up, so nothing would have flagged it. I now require an explicit "-", and I added the blank-quantity check.
 
 ## 6. Integrating with the accounting system
@@ -136,18 +139,20 @@ Other constraints:
 - **No answer from the API.** The invoice may or may not have been stored. I look for it before reporting a failure, so a retry cannot create a second one.
 - **Every registration is read back** and compared with what was sent.
 
+- **The mock forgets everything when it stops.** Our own records are kept, so after a restart the registered invoices are sent again. If records go missing at any other time, the screen warns and a person decides.
+
 ## 7. Cost, limits, and risk in production
 
 Assumptions: $1 = ¥150, staff time ¥2,000 an hour, 5 minutes to type an invoice by hand, 2 minutes to settle a held one.
 
 - **Cost per invoice** (and what makes it up): about ¥24, nearly all of it people. If 30% are held, that is 0.3 × 2 minutes = ¥20. A ¥150,000 computer with a graphics card over three years adds about ¥4. Electricity is well under ¥1. With Gemini 3.8 Flash instead of the computer, the AI part is about ¥1.50 (1,584 tokens in, 1,058 out, at January 2027 prices).
 - **Monthly cost at 1,000 invoices per month**: about ¥24,000 (10 hours of review plus the computer), compared with about ¥167,000 for typing them all (83 hours). In the samples 42% were held, but they look chosen to include hard cases; at 42% the total is about ¥32,000. The real rate is the first number to measure in a trial.
-- **Processing time per invoice**: about 10 seconds for a one-page scan, 20 for a PDF with mixed tax rates, 140 for two pages with 26 rows. On average 22 seconds, so 1,000 invoices take about 6 hours on one machine.
+- **Processing time per invoice**: 9 to 19 seconds for one page, 47 for two pages with 26 rows. On average 15 seconds, so 1,000 invoices take about 4 hours on one machine. The 12 samples take about 3 minutes from start to finish.
 - **Where this breaks first**:
   1. *Too many holds.* Red company seals are common on real Japanese invoices, and the pen check would treat them as handwriting. These samples have none. I would teach it to recognise seals before going live.
   2. *Black pen.* The colour check cannot see it, so only the AI would notice such a note.
-  3. *Month-end peaks.* Invoices are read one at a time. 500 in one day take about 3 hours.
-  4. *Very long invoices.* Beyond roughly 50 rows the local model runs out of room or time, and the invoice goes to a person unread.
+  3. *Month-end peaks.* Three invoices are handled at once, but one graphics card still sets the pace. 500 in one day take about 2 hours. A second machine, or Gemini if allowed, shortens that.
+  4. *Very long invoices.* Beyond roughly 40 rows the local model runs out of room or time, and the invoice goes to a person unread.
 - **How you would find out if something was registered incorrectly**:
   1. Each record is read back straight after registration.
   2. The screen keeps comparing our records with accounting and warns if one is missing or has a different total.
@@ -157,5 +162,5 @@ Assumptions: $1 = ¥150, staff time ¥2,000 an hour, 5 minutes to type an invoic
 ## 8. What you would do with another 8 hours
 
 1. **Run it beside the current process on one real month**, with automatic registration switched off. Compare with what staff typed to get the true error rate and hold rate. Twelve samples cannot give me either, and every other decision depends on them.
-2. **A fully Japanese screen, login, and company-seal recognition.** Staff cannot use it comfortably without the first, "who approved this" means nothing without the second, and too many invoices are held without the third.
+2. **Login and company-seal recognition.** "Who approved this" means nothing without the first, and too many invoices are held without the second.
 3. **Monthly sampling and supplier history:** pick the 5% to re-check, and flag amounts unusual for that supplier. This comes last because it needs the data from step 1.

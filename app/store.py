@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY, document_id INTEGER NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL,
   action TEXT NOT NULL, detail TEXT DEFAULT '');
 """
-# queued -> reading -> review | registered; review -> registered | rejected
+# queued -> reading -> read -> review | registered; review -> registered | rejected
 
 
 def now():
@@ -77,12 +77,19 @@ class Store:
             rows = self._db.execute("SELECT * FROM documents ORDER BY id").fetchall()
         return [_document(row) for row in rows]
 
-    def next_queued(self):
+    def claim_next(self):
+        """Hands a queued document to exactly one worker."""
         with self._lock:
             row = self._db.execute("SELECT * FROM documents WHERE status='queued' ORDER BY id LIMIT 1").fetchone()
-        return _document(row) if row else None
+            if row is None:
+                return None
+            self._run("UPDATE documents SET status='reading', updated=? WHERE id=?", (now(), row["id"]))
+            return _document(row)
 
     def log(self, doc_id, actor, action, detail=""):
+        """`detail` is plain text, or an (English, Japanese) pair."""
+        if isinstance(detail, tuple):
+            detail = json.dumps({"en": detail[0], "ja": detail[1]}, ensure_ascii=False)
         self._run(
             "INSERT INTO events (document_id, at, actor, action, detail) VALUES (?,?,?,?,?)",
             (doc_id, now(), actor, action, detail),

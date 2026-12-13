@@ -43,7 +43,7 @@ def ocr(image):
 
 def has_coloured_ink(image):
     """Coloured strokes on a page printed in black. Catches pen notes even when the model ignores them.
-    It cannot see black pen, and a red company seal also triggers it."""
+    It cannot see black pen, and a red company seal or coloured logo on a scan also triggers it."""
     pixels = np.asarray(image).astype(int)
     chroma = pixels.max(axis=2) - pixels.min(axis=2)
     # Measured on the samples: pen notes give 1,150-1,360 ppm of coloured pixels, clean scans give 0.
@@ -73,7 +73,9 @@ def _pdf_pages(data):
             image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
             text = pdf_page.get_text()
             embedded = len(text.strip()) > 20
-            pages.append(_page(image, text if embedded else None))
+            # Coloured letterhead on a purely digital page is not pen. A scan with a text layer contains an image.
+            could_have_pen = not embedded or bool(pdf_page.get_images()) or any(True for _ in pdf_page.annots())
+            pages.append(_page(image, text if embedded else None, could_have_pen))
         return pages
 
 
@@ -81,11 +83,11 @@ def _image_page(data):
     return _page(ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB"), None)
 
 
-def _page(image, text):
+def _page(image, text, could_have_pen=True):
     image.thumbnail((MAX_SIDE, MAX_SIDE))
     return Page(
         image=image,
         text=ocr(image) if text is None else text,
         text_source="ocr" if text is None else "pdf",
-        has_ink=has_coloured_ink(image),
+        has_ink=could_have_pen and has_coloured_ink(image),
     )
