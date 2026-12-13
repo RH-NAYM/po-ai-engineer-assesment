@@ -126,8 +126,11 @@ and three together take 20 to 24. The model stays in graphics memory for 30 minu
 the app. `OLLAMA_OWN_SERVER=false` turns this off.
 
 Results are kept in `data/`. The mock accounting API forgets its invoices when it stops, so the app sends the registered ones
-again at the next start. To start from zero, use `./run.sh --fresh`, or `docker compose down -v` with Docker (this deletes the
-downloaded model too).
+again at the next start.
+
+**Starting from zero.** `./reset.sh` deletes the database, the history, all runs and the files you added, both for `./run.sh`
+and for Docker. It asks first (`--yes` skips the question) and keeps the 12 samples, your `.env` and the AI model. Stop the app
+before you run it. On Windows use `docker compose down -v`, which also deletes the model, so the next start downloads it again.
 
 ## What you should see
 
@@ -215,7 +218,7 @@ flowchart LR
 | `app/accounting.py` | Accounting API client and its constraints |
 | `app/pipeline.py` | The flow, and what a person may do |
 | `app/store.py` | SQLite documents and history |
-| `install.sh`, `run.sh` | Set up this computer, and start the system |
+| `install.sh`, `run.sh`, `reset.sh` | Set up this computer, start the system, delete all results |
 | `Dockerfile`, `docker-compose*.yml`, `docker-start.*` | The same system in Docker |
 | `web/` | React screen in Japanese and English (`src/i18n.tsx`). `web/dist` is committed, so Node is not needed to run it |
 
