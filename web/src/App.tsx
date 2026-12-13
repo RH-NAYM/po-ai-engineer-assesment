@@ -59,10 +59,9 @@ export function App() {
     <>
       <header className="bar">
         <button className="brand" onClick={() => open(null)}>
-          <span className="mark" aria-hidden="true">請</span>
           {t.brand}
         </button>
-        {system && <span className={`link ${system.accounting_up ? "up" : "down"}`}>{system.accounting_up ? t.accountingUp : t.accountingDown}</span>}
+        {system && <span className={system.accounting_up ? "link" : "link act"}>{system.accounting_up ? t.accountingUp : t.accountingDown}</span>}
         <div className="switch" role="group" aria-label={t.language}>
           {([["ja", "日本語"], ["en", "English"]] as [Lang, string][]).map(([code, name]) => (
             <button key={code} lang={code} aria-pressed={lang === code} onClick={() => setLang(code)}>{name}</button>
@@ -77,7 +76,7 @@ export function App() {
         </p>
       )}
       {rows && (current === null
-        ? <Home rows={rows} system={system} uploads={uploads} onUpload={upload} />
+        ? <Home rows={rows} uploads={uploads} onUpload={upload} />
         : <Review key={current} id={current} rows={rows} partners={system?.partners ?? []} onChanged={refresh} />)}
     </>
   );

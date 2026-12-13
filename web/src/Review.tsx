@@ -1,9 +1,9 @@
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Plus, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, AppError, type Doc, type Finding, type Invoice, type Line, type Row, type System } from "./api";
 import { open } from "./App";
 import { useI18n, yen } from "./i18n";
-import { isWorking, Stamp } from "./ui";
+import { heldOf, isWorking, Stamp } from "./ui";
 
 type Props = { id: number; rows: Row[]; partners: System["partners"]; onChanged: () => void };
 
@@ -47,9 +47,9 @@ export function Review({ id, rows, partners, onChanged }: Props) {
 
   if (!doc) return <main className="empty">{error ? error[lang] : t.opening}</main>;
 
-  const held = rows.filter((r) => r.status === "review");
+  const held = heldOf(rows);
   const place = held.findIndex((r) => r.id === id);
-  const following = held.find((r) => r.id > id) ?? held.find((r) => r.id !== id);
+  const following = held.find((r) => r.id !== id);
   const ready = draft !== null && !isWorking(doc.status);
   const editable = doc.status === "review";
   const changed = JSON.stringify(draft) !== JSON.stringify(doc.invoice);
@@ -79,7 +79,7 @@ export function Review({ id, rows, partners, onChanged }: Props) {
       <section className="viewer">
         <div className="viewtools">
           <span>{doc.filename}</span>
-          <button className="text" onClick={() => setZoom(!zoom)}>{zoom ? <ZoomOut size={17} aria-hidden="true" /> : <ZoomIn size={17} aria-hidden="true" />}{zoom ? t.zoomOut : t.zoomIn}</button>
+          <button className="text" onClick={() => setZoom(!zoom)}>{zoom ? t.zoomOut : t.zoomIn}</button>
         </div>
         <div className={`pages${zoom ? " large" : ""}`} tabIndex={0} aria-label={doc.filename}>
           {Array.from({ length: doc.pages }, (_, i) => (
@@ -101,7 +101,7 @@ export function Review({ id, rows, partners, onChanged }: Props) {
             </div>
 
             {editable && blocks.length > 0 && (
-              <div className="issue must">
+              <div className="issue">
                 <h2>{t.mustFix}</h2>
                 {blocks.map((f, i) => <p key={i}>{say(f)}</p>)}
               </div>
@@ -118,9 +118,9 @@ export function Review({ id, rows, partners, onChanged }: Props) {
                 ))}
               </div>
             )}
-            {editable && doc.findings.length === 0 && !changed && <p className="fine"><Check size={18} aria-hidden="true" />{t.allClear}</p>}
+            {editable && doc.findings.length === 0 && !changed && <p className="result">{t.allClear}</p>}
             {!editable && (
-              <div className={doc.status === "registered" ? "result done" : "result"}>
+              <div className="result">
                 <p>{doc.status === "registered" ? t.registeredAs(doc.accounting_id, doc.route === "auto") : t.rejectedNote}</p>
                 {doc.route !== "auto" && (following
                   ? <button className="primary" onClick={() => open(following.id)}>{t.nextHeld}</button>
@@ -242,9 +242,9 @@ function Form({ draft, findings, partners, editable, onChange }: FormProps) {
       </div>
       {editable && (
         <p className="adders">
-          <button type="button" className="text" onClick={() => set({ lines: [...draft.lines, { description: "", quantity: null, unit: "", unit_price: null, tax_rate: 10, amount: null }] })}><Plus size={16} aria-hidden="true" />{t.addLine}</button>
+          <button type="button" className="text" onClick={() => set({ lines: [...draft.lines, { description: "", quantity: null, unit: "", unit_price: null, tax_rate: 10, amount: null }] })}>{t.addLine}</button>
           {draft.taxes.length < 2 && (
-            <button type="button" className="text" onClick={() => set({ taxes: [...draft.taxes, { rate: draft.taxes[0]?.rate === 10 ? 8 : 10, taxable: null, tax: null }] })}><Plus size={16} aria-hidden="true" />{t.addTax}</button>
+            <button type="button" className="text" onClick={() => set({ taxes: [...draft.taxes, { rate: draft.taxes[0]?.rate === 10 ? 8 : 10, taxable: null, tax: null }] })}>{t.addTax}</button>
           )}
         </p>
       )}

@@ -1,4 +1,4 @@
-import { type Finding, type Status } from "./api";
+import { type Finding, type Row, type Status } from "./api";
 import { useI18n } from "./i18n";
 
 const KANJI: Partial<Record<Status, string>> = { review: "保留", registered: "済", rejected: "却下" };
@@ -9,12 +9,13 @@ export function Stamp({ status }: { status: Status }) {
   return KANJI[status] ? <span className={`stamp is-${status}`} role="img" aria-label={t.status[status]} lang="ja">{KANJI[status]}</span> : null;
 }
 
-export function Pill({ status }: { status: Status }) {
-  const { t } = useI18n();
-  return <span className={`pill is-${status}`}>{t.status[status]}</span>;
-}
-
 export const isWorking = (status: Status) => status === "queued" || status === "reading" || status === "read";
+
+/** Invoices waiting for a person, the one that must be paid first on top. */
+export const heldOf = (rows: Row[]) =>
+  rows
+    .filter((r) => r.status === "review")
+    .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.id - b.id);
 
 export function useReasons() {
   const { t } = useI18n();
