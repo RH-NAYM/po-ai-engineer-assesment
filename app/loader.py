@@ -97,15 +97,16 @@ def _whitened(image):
     return np.clip(np.asarray(image) / np.maximum(background, 1) * 255, 0, 255), np.asarray(paper) > 128
 
 
-def load_pages(data: bytes) -> list[Page]:
+def load_pages(data: bytes, preview=False) -> list[Page]:
+    """`preview` gives only the images, at once, without the second reader."""
     if len(data) > config.MAX_FILE_MB * 1024 * 1024:
         raise UnreadableFile(f"File is larger than {config.MAX_FILE_MB} MB")
     try:  # by content: names and endings are often wrong
         if b"%PDF" in data[:1024]:
-            return _pdf_pages(data)
+            return _pdf_pages(data, preview)
         if data.startswith(b"PK"):
-            return _pdf_pages(_excel_as_pdf(data))
-        return _image_pages(data)
+            return _pdf_pages(_excel_as_pdf(data), preview)
+        return _image_pages(data, preview)
     except UnreadableFile:
         raise
     except Exception as exc:
@@ -117,7 +118,7 @@ def _check_count(count):
         raise UnreadableFile(f"The file has {count} pages; the limit is {config.MAX_PAGES}")
 
 
-def _pdf_pages(data):
+def _pdf_pages(data, preview=False):
     with pymupdf.open(stream=data, filetype="pdf") as doc:
         if doc.needs_pass:
             raise UnreadableFile("PDF is password protected")
@@ -132,7 +133,7 @@ def _pdf_pages(data):
             embedded = len(text.strip()) > 20
             # Coloured letterhead on a purely digital page is not pen. A scan with a text layer contains an image.
             could_have_pen = not embedded or bool(pdf_page.get_images()) or any(True for _ in pdf_page.annots())
-            pages.append(_page(image, text if embedded else None, could_have_pen))
+            pages.append(_page(image, text if embedded else None, could_have_pen, preview))
         return pages
 
 
@@ -162,14 +163,17 @@ def _page_rows(pdf_page):
     return "\n".join("\t".join(text for _, text in sorted(row)) for _, _, row in rows), 0
 
 
-def _image_pages(data):
+def _image_pages(data, preview=False):
     with Image.open(io.BytesIO(data)) as file:
         _check_count(getattr(file, "n_frames", 1))
-        return [_page(ImageOps.exif_transpose(frame).convert("RGB"), None) for frame in ImageSequence.Iterator(file)]
+        frames = ImageSequence.Iterator(file)
+        return [_page(ImageOps.exif_transpose(frame).convert("RGB"), None, preview=preview) for frame in frames]
 
 
-def _page(image, text, could_have_pen=True):
+def _page(image, text, could_have_pen=True, preview=False):
     image.thumbnail((MAX_SIDE, MAX_SIDE))
+    if preview:
+        return Page(image=image, text="", text_source="", has_ink=False)
     source = "pdf"
     if text is None:
         result, source = _run_ocr(image), "ocr"

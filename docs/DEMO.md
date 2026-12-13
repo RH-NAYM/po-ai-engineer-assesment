@@ -28,3 +28,4 @@ wait until the headline says "5 invoices need your decision" (about 4 minutes wi
 | `7-duplicate-japanese.png` | A scan of an invoice already registered, in Japanese |
 | `8-upload.png` | Four files added by hand: a new invoice, a rescan, a broken file, and one added before |
 | `9-run-limit.png` | Three invoices running, and the warning when a fourth is started |
+| `10-preview-zoom.png` | An invoice nobody has run yet: the file can be read, zoomed and moved |

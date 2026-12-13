@@ -18,6 +18,10 @@ packages into `.venv`. The script starts the accounting API on port 8080 (or use
 then lists everything in `invoices/`. **Press the play button beside an invoice to process it.** The row counts the seconds
 and then shows the result.
 
+Open an invoice to see the file, before or after running it. Zoom with the buttons, Ctrl + mouse wheel or a double click, and
+drag to move the page. **Run again** on the same page reads the invoice once more and shows the time, the date and the model used.
+A registered invoice is only compared with the new reading, never registered twice.
+
 **Three at a time.** A fourth is refused with a message and stays ready to run; the server enforces this, not only the screen.
 Set `AUTO_RUN=true` in `.env` to have every new invoice start by itself instead, still three at a time.
 

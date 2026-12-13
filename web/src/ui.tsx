@@ -41,6 +41,13 @@ export function Took({ row }: { row: Row }) {
   return seconds === null ? null : <span className={working ? undefined : "quiet"}>{t.seconds(working ? Math.floor(seconds) : Math.max(1, Math.round(seconds)))}</span>;
 }
 
+/** What running a registered invoice again found. */
+export function Rerun({ row }: { row: Row }) {
+  const { t } = useI18n();
+  if (row.status !== "registered" || !row.rerun) return null;
+  return <small className={row.rerun.same ? "" : "act"}>{row.rerun.failed ? t.rerunFailed : row.rerun.same ? t.sameResult : t.otherResult}</small>;
+}
+
 /** Invoices waiting for a person, the one that must be paid first on top. */
 export const heldOf = (rows: Row[]) =>
   rows

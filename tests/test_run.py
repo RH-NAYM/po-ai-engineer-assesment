@@ -135,3 +135,25 @@ def test_a_quick_invoice_does_not_wait_for_a_slow_one_and_the_second_copy_is_hel
     pipeline._read(slow)
     pipeline._decide()
     assert [f.code for f in pipeline.store.get(1)["findings"]] == ["DUPLICATE"] and len(accounting.invoices()) == 1
+
+
+def test_file_can_be_seen_before_it_is_run(pipeline):
+    add(pipeline, "02", "04")
+    pipeline.receive("broken.pdf", b"not a pdf")
+    for doc_id in (1, 2, 3):
+        pipeline.preview(doc_id)
+    docs = pipeline.store.all()
+    assert [(d["status"], d["pages"], d["invoice"]) for d in docs] == [("waiting", 2, None), ("waiting", 1, None), ("waiting", 0, None)]
+    assert all((pipeline.images / f"1-{n}.jpg").exists() for n in (1, 2))
+    assert run(pipeline, 1)["status"] == "registered"  # a preview does not count as a reading
+
+
+@pytest.mark.parametrize("field, value, same", [("addressee", "株式会社サンプル商事", True), ("total", 1, False)])
+def test_only_a_real_difference_warns_when_run_again(pipeline, field, value, same):
+    add(pipeline, "03")
+    doc = run(pipeline, 1)
+    assert doc["status"] == "registered"
+    pipeline.store.update(1, original=doc["original"].model_copy(update={field: value}))
+    doc = run(pipeline, 1)
+    assert doc["status"] == "registered" and doc["rerun"]["same"] is same
+    assert field in pipeline.store.events(1)[-1]["detail"]

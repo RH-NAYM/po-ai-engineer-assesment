@@ -38,6 +38,7 @@ class Pipeline:
         self.reader = reader or choose_reader()
         # Checking for duplicates and registering must not interleave between two invoices
         self._register_lock = threading.RLock()
+        self._preview_lock = threading.Lock()
         self._wake = threading.Event()
         self._decide()  # readings finished just before the last stop
 
@@ -163,12 +164,28 @@ class Pipeline:
         doc_id = self.store.add(f"{doc['filename']} ({number}/{count})", key, status="reading")
         return doc_id or self.store.by_hash(key)["id"]
 
-    def _keep_pages(self, doc_id, pages):
+    def preview(self, doc_id):
+        """The pages of an invoice nobody has run yet, made when someone first looks at it."""
+        with self._preview_lock:
+            doc = self.store.get(doc_id)
+            if doc is None or doc["status"] != "waiting" or doc["pages"]:
+                return
+            try:
+                pages = load_pages((self.files / doc["sha256"]).read_bytes(), preview=True)
+            except UnreadableFile:
+                return  # running it says why
+            self._save_images(doc_id, pages)
+            self.store.update(doc_id, pages=len(pages))
+
+    def _save_images(self, doc_id, pages):
         for number, page in enumerate(pages, 1):
             page.image.save(self.images / f"{doc_id}-{number}.jpg", "JPEG", quality=88)
         thumbnail = pages[0].image.copy()
         thumbnail.thumbnail((200, 280))
         thumbnail.save(self.images / f"{doc_id}-thumb.jpg", "JPEG", quality=80)
+
+    def _keep_pages(self, doc_id, pages):
+        self._save_images(doc_id, pages)
         self.store.update(
             doc_id,
             pages=len(pages),
@@ -214,9 +231,12 @@ class Pipeline:
         """A registered invoice read again: say whether the AI still reads the same, and change nothing."""
         first = doc["original"]
         changes = _changes(first, invoice.model_copy(update={"partner_code": first.partner_code})) if first else []
+        # The addressee with or without the department and 御中 is the same company: noted in the history, no warning
+        ours = squash(config.OUR_COMPANY) in squash(invoice.addressee)
+        same = all(change.startswith("addressee:") and ours for change in changes)
         self._finish(doc["id"])
-        self.store.update(doc["id"], status="registered", rerun={"same": not changes, "failed": False})
-        self.store.log(doc["id"], "system", "differs" if changes else "same_again", "; ".join(changes))
+        self.store.update(doc["id"], status="registered", rerun={"same": same, "failed": False})
+        self.store.log(doc["id"], "system", "same_again" if same else "differs", "; ".join(changes))
 
     def _ask_reader(self, images, sha256):
         try:

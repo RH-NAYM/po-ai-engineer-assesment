@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { type Row } from "./api";
 import { type Upload } from "./App";
 import { day, useI18n, yen } from "./i18n";
-import { heldOf, isWorking, RunButton, Took, useReasons } from "./ui";
+import { heldOf, isWorking, Rerun, RunButton, Took, useReasons } from "./ui";
 
 const PAGE = 50;
 
@@ -157,9 +157,7 @@ function State({ row }: { row: Row }) {
         {t.status[row.status]}{registered && <span className="quiet"> {row.route === "auto" ? t.automatic : t.byPerson}</span>}
       </span>
       {row.status === "review" && <small>{reasons(row.findings).slice(0, 2).join(", ")}</small>}
-      {registered && row.rerun && (
-        <small className={row.rerun.same ? "" : "act"}>{row.rerun.failed ? t.rerunFailed : row.rerun.same ? t.sameResult : t.otherResult}</small>
-      )}
+      <Rerun row={row} />
     </div>
   );
 }

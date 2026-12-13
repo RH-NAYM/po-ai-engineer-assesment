@@ -1,9 +1,10 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, LoaderCircle, Play, X } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, AppError, type Doc, type Finding, type Invoice, type Line, type Row, type System } from "./api";
 import { open } from "./App";
 import { useI18n, yen } from "./i18n";
-import { heldOf, isWorking, Stamp, Took } from "./ui";
+import { heldOf, isWorking, Rerun, Stamp, Took } from "./ui";
+import { Viewer } from "./Viewer";
 
 type Props = { id: number; rows: Row[]; partners: System["partners"]; onChanged: () => void; onRun: (row: Row) => void };
 
@@ -15,7 +16,6 @@ export function Review({ id, rows, partners, onChanged, onRun }: Props) {
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [error, setError] = useState<AppError | null>(null);
   const [busy, setBusy] = useState(false);
-  const [zoom, setZoom] = useState(false);
 
   const show = useCallback((next: Doc) => {
     setDoc(next);
@@ -30,7 +30,7 @@ export function Review({ id, rows, partners, onChanged, onRun }: Props) {
     let live = true;
     api.get(id).then((d) => live && show(d), (e: AppError) => live && setError(e));
     return () => { live = false; };
-  }, [id, working, show]);
+  }, [id, working, row?.started, show]);
 
   async function act(action: () => Promise<Doc>) {
     setBusy(true);
@@ -78,27 +78,12 @@ export function Review({ id, rows, partners, onChanged, onRun }: Props) {
         )}
       </div>
 
-      <section className="viewer">
-        <div className="viewtools">
-          <span>{doc.filename}</span>
-          {row && !waiting && <Took row={row} />}
-          {doc.pages > 0 && <button className="text" onClick={() => setZoom(!zoom)}>{zoom ? t.zoomOut : t.zoomIn}</button>}
-        </div>
-        <div className={`pages${zoom ? " large" : ""}`} tabIndex={0} aria-label={doc.filename}>
-          {Array.from({ length: doc.pages }, (_, i) => (
-            <img key={i} src={`/api/invoices/${id}/pages/${i + 1}`} alt={t.page(i + 1, doc.pages)} onClick={() => setZoom(!zoom)} />
-          ))}
-          {ready && doc.pages === 0 && <p className="nothing">{t.noPage}</p>}
-        </div>
-      </section>
+      <Viewer doc={doc} version={row?.took === null ? "" : row?.started ?? ""} />
 
       <section className="panel">
+        {row && <RunBar row={row} reader={doc.reader} onRun={() => { setConfirmed([]); setError(null); onRun({ ...row, edited: row.edited || (ready && changed) }); }} />}
         {!ready ? (
-          <div className="nothing">
-            <p>{waiting ? t.notRunYet : t.beingRead}</p>
-            {row && waiting && <button className="primary" onClick={() => onRun(row)}>{t.run}</button>}
-            {row && working && <Took row={row} />}
-          </div>
+          <p className="nothing">{waiting ? t.notRunYet : t.beingRead}</p>
         ) : (
           <>
             <div className="heading">
@@ -169,6 +154,28 @@ export function Review({ id, rows, partners, onChanged, onRun }: Props) {
         )}
       </section>
     </main>
+  );
+}
+
+/** Run or run again, with what is known about the last run. */
+function RunBar({ row, reader, onRun }: { row: Row; reader: string; onRun: () => void }) {
+  const { lang, t } = useI18n();
+  const working = isWorking(row.status), waiting = row.status === "waiting";
+  return (
+    <div className="runbar">
+      <button className={waiting ? "primary" : "secondary"} disabled={working} onClick={onRun}>
+        {working ? <LoaderCircle size={17} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+        {working ? t.status.reading : waiting ? t.run : t.runAgain}
+      </button>
+      {!waiting && (
+        <dl>
+          <div><dt>{t.columns.time}</dt><dd><Took row={row} /></dd></div>
+          {!working && row.started && <div><dt>{t.lastRun}</dt><dd>{new Date(row.started).toLocaleString(lang === "ja" ? "ja-JP" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}</dd></div>}
+          {!working && reader && <div><dt>{t.readBy}</dt><dd>{reader}</dd></div>}
+        </dl>
+      )}
+      <Rerun row={row} />
+    </div>
   );
 }
 

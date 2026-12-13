@@ -97,6 +97,7 @@ def create_app(pipeline=None):
 
     @app.get("/api/invoices/{doc_id}")
     def get_invoice(doc_id: int):
+        pipe().preview(doc_id)
         return detail(doc_id)
 
     @app.get("/api/invoices/{doc_id}/thumbnail")
@@ -108,7 +109,8 @@ def create_app(pipeline=None):
         path = pipe().images / f"{doc_id}-{number}.jpg"
         if not path.exists():
             raise HTTPException(404, "No such page")
-        return FileResponse(path)
+        # Running an invoice can turn a sideways page, so the browser must ask whether its copy is still right
+        return FileResponse(path, headers={"Cache-Control": "no-cache"})
 
     @app.put("/api/invoices/{doc_id}")
     def correct(doc_id: int, invoice: Invoice):
