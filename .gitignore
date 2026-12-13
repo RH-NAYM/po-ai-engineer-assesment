@@ -8,3 +8,5 @@ __pycache__/
 # Recruiting correspondence: contains other people's contact details, not part of the solution
 email-response.txt
 job-description.txt
+install.log
+.env.bak

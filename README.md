@@ -1,88 +1,133 @@
 # Invoice intake
 
-Reads supplier invoices in any layout (PDF, scan, photo or Excel, in Japanese or English), checks every reading with rules that do not depend on the AI,
-registers the clean ones in the accounting system, and gives the rest to a person with the reason.
+Reads supplier invoices, checks them, and registers the ones that add up in the accounting system. The rest go to a person,
+with the reason written next to the field. It takes PDFs, scans, photos and Excel files in any layout, in Japanese or English.
 
-The reasoning behind it is in [SUBMISSION.md](SUBMISSION.md).
+[SUBMISSION.md](SUBMISSION.md) explains why it is built this way.
 
 ![Five invoices need a decision, seven are registered](docs/1-home.png)
 
-## Start it
+## How to run it
 
-**With Docker: any computer (Windows, Mac, Linux), nothing else to install**
+There are three ways. All of them end at <http://localhost:8000>.
 
-| | Mac, Linux | Windows |
+| | Linux, Mac, WSL 2 | Windows |
 |---|---|---|
-| Everything, with the AI | `./docker-start.sh` | `docker-start.bat` |
-| Quick look, no AI download | `./docker-start.sh quick` | `docker-start.bat quick` |
+| [Installer](#1-the-installer): sets up this computer, then starts | `./install.sh` | use Docker |
+| [Docker](#2-docker): nothing is installed besides Docker | `./docker-start.sh` | `docker-start.bat` |
+| Quick look in Docker, without downloading the AI | `./docker-start.sh quick` | `docker-start.bat quick` |
 
-Then open <http://localhost:8000> and **press the play button beside an invoice to process it.** The row counts the seconds
-and then shows the result. Stop with `docker compose down`.
+```bash
+git clone https://github.com/RH-NAYM/po-ai-engineer-assesment.git
+cd po-ai-engineer-assesment
+./install.sh
+```
 
-The script finds the fastest way this computer offers to run the AI:
+Then **press the play button beside an invoice.** The row counts the seconds and shows the result.
 
-| It finds | It uses | One page takes |
-|---|---|---|
-| An NVIDIA card that Docker can use | The card, inside Docker | about 12 seconds on a 6 GB laptop card |
-| Ollama with the model on a Mac or Windows | That Ollama, so Apple and AMD chips work too | depends on the chip |
-| Neither | The processor, inside Docker | minutes |
+### 1. The installer
 
-The first full start downloads about 7 GB (the AI server and the model); later starts take seconds. *Quick* needs only the app
-itself: the 12 samples use saved, unedited answers of the same model, while checks, registration and review run live.
-Give Docker at least 8 GB of memory for the AI (Docker Desktop: Settings, Resources).
+`install.sh` looks at your computer (system, memory, disk, graphics card), installs what is missing or too old, sets up the
+project and offers to start it.
 
-What was tried: all 12 samples live in Docker on Linux with an NVIDIA card, and *quick*. The card was passed to the container by
-hand, because that laptop lacks the NVIDIA Container Toolkit which `docker-compose.gpu.yml` relies on. The Windows script was run
-through every path in PowerShell, but not on a real Windows computer. A Mac, and reading on the processor alone, were not tried.
-If something fails there, *quick* is the safe choice.
+```text
+  What do you want to do?
+    1) Full: the app and the local AI (downloads about 5 GB if nothing is there yet) (default)
+    2) Minimal: the app without AI, the 12 samples use saved answers
+    3) Docker: install Docker only, then start with ./docker-start.sh
+    4) Custom: pick the parts by number
+    5) Check: show what is installed, change nothing
+    6) Exit
+```
 
-**Without Docker, on Linux or a Mac:** Python 3.10 or newer, and for the AI [Ollama](https://ollama.com) with
-`ollama pull qwen3-vl:4b-instruct`.
+- It runs on Ubuntu and Debian (also in WSL 2 on Windows), Arch, and macOS.
+- It installs Python 3.10 or newer, [Ollama](https://ollama.com), the AI model (3.3 GB) and the Python packages, which go into
+  `.venv`. Docker is installed only if you pick it.
+- It skips what is already there and asks before it updates an old tool or replaces your `.env`.
+- It doesn't install graphics drivers. If yours is missing, it says so.
+- Run it as your normal user. It asks for administrator rights only when a step needs them, and writes everything to
+  `install.log`.
+- Without questions: `./install.sh --full --yes`, `--minimal --yes` or `--docker --yes`. `./install.sh --check` only reports.
+
+After that, start the system with:
 
 ```bash
 ./run.sh
 ```
 
-It installs the Python packages into `.venv` the first time, and starts the accounting API on port 8080 (or uses yours if
-it is already running).
+It starts the app and the accounting API on port 8080, or uses an API you already have running there. Stop it with Ctrl+C.
 
-## How to use it
+### 2. Docker
 
-Open an invoice to see the file, before or after running it. Zoom with the buttons, Ctrl + mouse wheel or a double click, and
-drag to move the page. **Run again** on the same page reads the invoice once more and shows the time, the date and the model used.
+You need Docker Desktop, or Docker with Compose 2.24 or newer. The start script looks for the fastest way to run the AI:
 
-**Three at a time.** A fourth is refused with a message and stays ready to run; the server enforces this, not only the screen.
-Set `AUTO_RUN=true` in `.env` to have every new invoice start by itself instead, still three at a time.
+| It finds | It uses | One page takes |
+|---|---|---|
+| An NVIDIA card that Docker can use | The card, inside Docker | about 12 seconds on a 6 GB laptop card |
+| Ollama with the model, on a Mac or Windows | That Ollama, so Apple and AMD chips work too | depends on the chip |
+| Neither | The processor, inside Docker | a little over 2 minutes on a laptop |
 
-| AI | Setting in `.env` (see `.env.example`) |
+The first full start downloads about 7 GB. After that it starts in seconds. Give Docker at least 8 GB of memory for the AI
+(in Docker Desktop: Settings, Resources).
+
+*Quick* skips the AI. The 12 samples use answers that the same model gave earlier, saved without changes. The checks, the
+registration and the review screen run for real.
+
+Stop it with `docker compose down`. Your results are kept.
+
+### What I tested
+
+| Setup | Tested |
 |---|---|
-| Local model (normal) | nothing to set |
+| Installer | *Minimal* on a bare Ubuntu 24.04. Python on a bare Arch. *Full* on a laptop that already had Ollama and the model, so installing those two, and Docker, is untested. Not on a Mac |
+| Docker on Linux, processor only | Yes, with the real model |
+| Docker on Linux, NVIDIA card | Yes, all 12 samples. That laptop has no NVIDIA Container Toolkit, so I passed the card to the container by hand and have not tried `docker-compose.gpu.yml` itself |
+| Docker on Windows | Only the script, in PowerShell with a stand-in for Docker. Not on a real Windows computer |
+| Docker on a Mac | No |
+
+If the full version gives you trouble, use *quick*.
+
+## Using it
+
+Open an invoice to see the page, before or after running it. Zoom with the buttons, Ctrl + mouse wheel or a double click, and
+drag to move. **Run again** reads the invoice once more and shows the time, the date and the model used.
+
+Three invoices can run at a time. If you start a fourth, you get a message and it stays ready to run. To have new invoices
+start by themselves, set `AUTO_RUN=true` in `.env`.
+
+**Adding invoices.** Drop files anywhere on the first page. PDF, JPG, PNG, TIFF, WebP, HEIC and Excel (.xlsx) work, and so do
+sideways scans, long invoices and files with several invoices in them. `samples/new_invoice.pdf` is one the system has not
+seen; it should register by itself. There are 23 more in `samples/formats/` and `samples/formats_unseen/`.
+
+**New suppliers** need no setup here. They only have to exist in the accounting system.
+
+**If something can't be read**, the page opens next to an empty form with the reason, so no invoice gets lost.
+
+**Running or adding an invoice twice** is safe. The same file keeps its one entry. Running a registered invoice again only
+compares the two readings and never books it twice. An invoice that a person had to decide on, or rejected, goes back to a
+person.
+
+**Language.** The switch at the top right changes everything between 日本語 and English.
+
+### Settings
+
+None are needed to start. `.env.example` lists them all; `install.sh` copies it to `.env`.
+
+| To use | Set in `.env` |
+|---|---|
+| The local model | nothing |
 | Ollama on another machine | `OLLAMA_URL`, or `DOCKER_OLLAMA_URL` with Docker |
-| Google Gemini | `READER=gemini` and `GEMINI_API_KEY`. Invoices then leave your computer |
-| None | The samples use the saved answers. A new file cannot be read and goes to a person |
+| Google Gemini | `READER=gemini` and `GEMINI_API_KEY`. Your invoices then leave your computer |
+| No AI | `READER=recorded`. The samples use saved answers, and new files go to a person |
 
-**Speed.** Without Docker, the app runs its own copy of Ollama while it is open, with settings that read three pages together
-(`app/readers/own_server.py`). Your normal Ollama is not changed. On a laptop with a 6 GB graphics card one invoice takes
-about 12 seconds and three together 20 to 24. The model stays in graphics memory for 30 minutes after the last invoice;
-closing the app frees it. `OLLAMA_OWN_SERVER=false` switches this off.
+With `./run.sh`, the app starts its own copy of Ollama with settings that read three pages together
+(`app/readers/own_server.py`). Your normal Ollama is left as it is. One invoice takes about 12 seconds on a 6 GB laptop card,
+and three together take 20 to 24. The model stays in graphics memory for 30 minutes after the last invoice, or until you close
+the app. `OLLAMA_OWN_SERVER=false` turns this off.
 
-Results are kept in `data/`, so the next start reads only new files. The mock API forgets its invoices when it stops;
-the registered ones are sent to it again. To start over: `./run.sh --fresh`, or with Docker `docker compose down -v` (this
-also deletes the downloaded model).
-
-**Add your own invoices** by dropping files on the first page. `samples/new_invoice.pdf` is one the system has not seen:
-it should register by itself.
-
-**Running or adding an invoice again** is always safe. A file that was added before keeps its one entry, and the screen says
-when it was added. Running a *registered* invoice again only compares the new reading with the first; nothing is booked twice.
-One that a person had to decide on, or rejected, goes back to a person, never straight to accounting.
-
-**Any layout, no templates.** A new supplier needs no setup here; it only has to be in the accounting system. PDF, JPG, PNG,
-TIFF, WebP, HEIC and Excel (.xlsx) work, also sideways scans, long invoices, and files holding several invoices.
-`samples/formats/` and `samples/formats_unseen/` have 23 files to try. When something cannot be read or proven, a person
-gets the page beside a form with the reason, so an invoice is never lost.
-
-**Language:** the switch at the top right changes everything between 日本語 and English.
+Results are kept in `data/`. The mock accounting API forgets its invoices when it stops, so the app sends the registered ones
+again at the next start. To start from zero, use `./run.sh --fresh`, or `docker compose down -v` with Docker (this deletes the
+downloaded model too).
 
 ## What you should see
 
@@ -91,7 +136,7 @@ After running all 12, seven are registered and five wait for a person: 04 and 08
 
 ## How it works
 
-The AI only copies what is printed. Everything that decides something is ordinary, tested code.
+The AI only copies what is printed. Ordinary code with tests makes every decision.
 
 ```mermaid
 flowchart TD
@@ -170,6 +215,7 @@ flowchart LR
 | `app/accounting.py` | Accounting API client and its constraints |
 | `app/pipeline.py` | The flow, and what a person may do |
 | `app/store.py` | SQLite documents and history |
+| `install.sh`, `run.sh` | Set up this computer, and start the system |
 | `Dockerfile`, `docker-compose*.yml`, `docker-start.*` | The same system in Docker |
 | `web/` | React screen in Japanese and English (`src/i18n.tsx`). `web/dist` is committed, so Node is not needed to run it |
 
@@ -182,8 +228,8 @@ flowchart LR
 .venv/bin/python -m eval.stress                    # badly re-scanned copies: what slips through?
 ```
 
-With Docker only: `scripts/docker-smoke-test.sh` builds everything, runs the 12 samples and compares the outcomes;
-`scripts/lint-docker.sh` checks the Docker files. GitHub runs both, and the tests, on every push (`.github/workflows/ci.yml`),
-on Intel/AMD and on ARM.
+`scripts/docker-smoke-test.sh` needs only Docker. It builds everything, runs the 12 samples and compares the outcomes.
+`scripts/lint-docker.sh` checks the Docker files and the shell scripts. GitHub is set up to run the tests and both scripts on
+every push, on Intel/AMD and on ARM (`.github/workflows/ci.yml`).
 
 To change the screen: `cd web && npm install && npm run build`.

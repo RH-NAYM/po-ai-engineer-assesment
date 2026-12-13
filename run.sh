@@ -5,10 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-PYTHON="${PYTHON:-python3}"
-"$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "Python 3.10 or newer is needed"; exit 1; }
-
 if [ ! -f .venv/.ready ] || [ requirements.txt -nt .venv/.ready ]; then
+  PYTHON="${PYTHON:-python3}"
+  "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 10))' \
+    || { echo "Python 3.10 or newer is needed. ./install.sh can install it."; exit 1; }
   echo "Installing Python packages into .venv (first run only, about a minute)..."
   "$PYTHON" -m venv .venv
   .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt
