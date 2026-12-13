@@ -1,0 +1,31 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
+
+
+def _env(name, default):
+    return os.getenv(name) or default
+
+
+READER = _env("READER", "auto")
+OLLAMA_URL = _env("OLLAMA_URL", "http://localhost:11434")
+OLLAMA_MODEL = _env("OLLAMA_MODEL", "qwen3-vl:4b-instruct")
+OLLAMA_TIMEOUT_S = int(_env("OLLAMA_TIMEOUT_S", "300"))
+GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
+GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-3.8-flash")
+
+AUTO_REGISTER = _env("AUTO_REGISTER", "true").lower() == "true"
+ACCOUNTING_URL = _env("ACCOUNTING_URL", "http://localhost:8080")
+ACCOUNTING_API_KEY = _env("ACCOUNTING_API_KEY", "demo-key-1234")
+OUR_COMPANY = _env("OUR_COMPANY", "サンプル商事")
+
+DATA_DIR = Path(_env("DATA_DIR", str(ROOT / "data")))
+INBOX_DIR = Path(_env("INBOX_DIR", str(ROOT / "invoices")))
+RECORDED_DIR = ROOT / "recorded"
+WEB_DIR = ROOT / "web" / "dist"
+MAX_FILE_MB = 20
+MAX_PAGES = 10

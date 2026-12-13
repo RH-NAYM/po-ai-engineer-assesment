@@ -1,0 +1,102 @@
+"""SQLite: the documents and an append-only history of who did what."""
+
+import json
+import sqlite3
+import threading
+from datetime import datetime, timezone
+
+from .models import Finding, Invoice
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS documents (
+  id INTEGER PRIMARY KEY, filename TEXT NOT NULL, sha256 TEXT NOT NULL UNIQUE, status TEXT NOT NULL,
+  pages INTEGER DEFAULT 0, page_text TEXT DEFAULT '', has_ink INTEGER DEFAULT 0,
+  reader TEXT DEFAULT '', seconds REAL DEFAULT 0, input_tokens INTEGER DEFAULT 0, output_tokens INTEGER DEFAULT 0,
+  original TEXT, invoice TEXT, findings TEXT DEFAULT '[]',
+  route TEXT DEFAULT '', accounting_id TEXT DEFAULT '', created TEXT NOT NULL, updated TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY, document_id INTEGER NOT NULL, at TEXT NOT NULL, actor TEXT NOT NULL,
+  action TEXT NOT NULL, detail TEXT DEFAULT '');
+"""
+# queued -> reading -> review | registered; review -> registered | rejected
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Store:
+    def __init__(self, path):
+        self._lock = threading.RLock()
+        self._db = sqlite3.connect(path, check_same_thread=False)
+        self._db.row_factory = sqlite3.Row
+        self._db.executescript(SCHEMA)
+        # A document that was being read when the server stopped is read again
+        self._db.execute("UPDATE documents SET status='queued' WHERE status='reading'")
+        self._db.commit()
+
+    def _run(self, sql, args=()):
+        with self._lock:
+            cursor = self._db.execute(sql, args)
+            self._db.commit()
+            return cursor
+
+    def add(self, filename, sha256):
+        """New document id, or None when exactly this file was received before."""
+        try:
+            cursor = self._run(
+                "INSERT INTO documents (filename, sha256, status, created, updated) VALUES (?,?,'queued',?,?)",
+                (filename, sha256, now(), now()),
+            )
+            return cursor.lastrowid
+        except sqlite3.IntegrityError:
+            return None
+
+    def update(self, doc_id, **values):
+        for key in ("original", "invoice"):
+            if isinstance(values.get(key), Invoice):
+                values[key] = values[key].model_dump_json()
+        if "findings" in values:
+            values["findings"] = json.dumps([f.model_dump() for f in values["findings"]], ensure_ascii=False)
+        values["updated"] = now()
+        columns = ", ".join(f"{name}=?" for name in values)
+        self._run(f"UPDATE documents SET {columns} WHERE id=?", (*values.values(), doc_id))
+
+    def get(self, doc_id):
+        with self._lock:
+            row = self._db.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()
+        return _document(row) if row else None
+
+    def by_hash(self, sha256):
+        with self._lock:
+            row = self._db.execute("SELECT * FROM documents WHERE sha256=?", (sha256,)).fetchone()
+        return _document(row) if row else None
+
+    def all(self):
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM documents ORDER BY id").fetchall()
+        return [_document(row) for row in rows]
+
+    def next_queued(self):
+        with self._lock:
+            row = self._db.execute("SELECT * FROM documents WHERE status='queued' ORDER BY id LIMIT 1").fetchone()
+        return _document(row) if row else None
+
+    def log(self, doc_id, actor, action, detail=""):
+        self._run(
+            "INSERT INTO events (document_id, at, actor, action, detail) VALUES (?,?,?,?,?)",
+            (doc_id, now(), actor, action, detail),
+        )
+
+    def events(self, doc_id):
+        with self._lock:
+            rows = self._db.execute("SELECT * FROM events WHERE document_id=? ORDER BY id", (doc_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+
+def _document(row):
+    doc = dict(row)
+    for key in ("original", "invoice"):
+        doc[key] = Invoice.model_validate_json(doc[key]) if doc[key] else None
+    doc["findings"] = [Finding(**f) for f in json.loads(doc["findings"])]
+    return doc

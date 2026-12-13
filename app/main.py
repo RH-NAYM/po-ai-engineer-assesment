@@ -1,0 +1,126 @@
+import logging
+import threading
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import config
+from .accounting import AccountingError
+from .models import Invoice
+from .pipeline import NotAllowed, Pipeline
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+ACTOR = "reviewer"  # no login yet: see SUBMISSION.md section 3
+
+
+class Approval(BaseModel):
+    confirmed: list[str] = []
+
+
+class Rejection(BaseModel):
+    reason: str
+
+
+def create_app(pipeline=None):
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.pipeline = pipeline or Pipeline()
+        if pipeline is None:
+            app.state.pipeline.receive_folder(config.INBOX_DIR)
+            threading.Thread(target=app.state.pipeline.run_forever, daemon=True).start()
+        yield
+
+    app = FastAPI(title="Invoice intake", lifespan=lifespan)
+
+    def pipe() -> Pipeline:
+        return app.state.pipeline
+
+    def detail(doc_id):
+        doc = pipe().store.get(doc_id)
+        if doc is None:
+            raise HTTPException(404, "No such invoice")
+        doc.pop("page_text")
+        return {**doc, "events": pipe().store.events(doc_id)}
+
+    def act(action, doc_id, *args):
+        try:
+            action(doc_id, *args, ACTOR)
+        except KeyError:
+            raise HTTPException(404, "No such invoice")
+        except NotAllowed as exc:
+            raise HTTPException(409, str(exc))
+        return detail(doc_id)
+
+    @app.get("/api/invoices")
+    def list_invoices():
+        keys = ("id", "filename", "status", "route", "accounting_id", "findings", "seconds", "reader")
+        rows = []
+        for doc in pipe().store.all():
+            invoice = doc["invoice"] or Invoice()
+            rows.append(
+                {k: doc[k] for k in keys}
+                | {k: getattr(invoice, k) for k in ("supplier_name", "invoice_number", "due_date", "total")}
+            )
+        return rows
+
+    @app.get("/api/status")
+    def status():
+        try:
+            partners, missing, up = pipe().accounting.partners(), pipe().missing_in_accounting(), True
+        except AccountingError:
+            partners, missing, up = [], [], False
+        return {
+            "reader": pipe().reader.name,
+            "auto_register": config.AUTO_REGISTER,
+            "accounting_up": up,
+            "missing_in_accounting": missing,
+            "partners": [{"code": p["partner_code"], "name": p["name"]} for p in partners],
+        }
+
+    @app.get("/api/invoices/{doc_id}")
+    def get_invoice(doc_id: int):
+        return detail(doc_id)
+
+    @app.get("/api/invoices/{doc_id}/pages/{number}")
+    def get_page(doc_id: int, number: int):
+        path = pipe().images / f"{doc_id}-{number}.jpg"
+        if not path.exists():
+            raise HTTPException(404, "No such page")
+        return FileResponse(path)
+
+    @app.put("/api/invoices/{doc_id}")
+    def correct(doc_id: int, invoice: Invoice):
+        return act(pipe().correct, doc_id, invoice)
+
+    @app.post("/api/invoices/{doc_id}/recheck")
+    def recheck(doc_id: int):
+        return act(pipe().recheck, doc_id)
+
+    @app.post("/api/invoices/{doc_id}/approve")
+    def approve(doc_id: int, approval: Approval):
+        return act(pipe().approve, doc_id, approval.confirmed)
+
+    @app.post("/api/invoices/{doc_id}/reject")
+    def reject(doc_id: int, rejection: Rejection):
+        if not rejection.reason.strip():
+            raise HTTPException(422, "Please give a reason")
+        return act(pipe().reject, doc_id, rejection.reason.strip())
+
+    @app.post("/api/upload")
+    def upload(file: UploadFile):
+        data = file.file.read(config.MAX_FILE_MB * 1024 * 1024 + 1)
+        if len(data) > config.MAX_FILE_MB * 1024 * 1024:
+            raise HTTPException(413, f"File is larger than {config.MAX_FILE_MB} MB")
+        doc, is_new = pipe().receive(file.filename or "upload", data, ACTOR)
+        return {"id": doc["id"], "new": is_new}
+
+    if config.WEB_DIR.exists():
+        app.mount("/", StaticFiles(directory=config.WEB_DIR, html=True), name="web")
+    return app
+
+
+app = create_app()
