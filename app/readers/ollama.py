@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from .. import config
 from ..models import Reading
 from . import ReaderError, ReadResult
+from .pages import group_pages
 from .prompt import PROMPT
 
 
@@ -32,10 +33,10 @@ def strict_schema():
 
 
 class ModelMemory:
-    """Ollama keeps about 430 MB of main memory per invoice for reuse, up to 8 GB. Every invoice is different, so
+    """Ollama keeps about 430 MB of main memory per page for reuse, up to 8 GB. Every page is different, so
     it is never reused, and a 16 GB laptop runs out. Unloading the model gives it back for a few seconds' reload."""
 
-    INVOICES_PER_LOAD = 4
+    PAGES_PER_LOAD = 3
 
     def __init__(self):
         self._state = threading.Condition()
@@ -44,7 +45,7 @@ class ModelMemory:
     @contextmanager
     def use(self, unload):
         with self._state:
-            while self._used >= self.INVOICES_PER_LOAD:
+            while self._used >= self.PAGES_PER_LOAD:
                 if self._active == 0:
                     unload()
                     self._used = 0
@@ -61,6 +62,10 @@ class ModelMemory:
 
 
 _memory = ModelMemory()
+
+
+class AnswerCutOff(ReaderError):
+    pass
 
 
 class OllamaReader:
@@ -82,31 +87,43 @@ class OllamaReader:
             pass  # the next read reports it if Ollama is really gone
 
     def read(self, images, sha256=None):
-        with _memory.use(self._unload):
-            return self._read(images)
+        started = time.monotonic()
+        answers = [self._read_page(image) for image in images]
+        parts = group_pages([reading for reading, _, _ in answers])
+        return ReadResult(
+            parts[0][0],
+            self.name,
+            time.monotonic() - started,
+            sum(tokens for _, tokens, _ in answers),
+            sum(tokens for _, _, tokens in answers),
+            parts,
+        )
 
-    def _read(self, images):
-        # 16384 does not fit a 6 GB card next to the model and made a two-page invoice three times slower
+    def _read_page(self, image):
+        try:
+            with _memory.use(self._unload):
+                return self._ask(image, context=8192, longest=4096)
+        except AnswerCutOff:
+            # About 40 rows fit above. 16384 does not fit a 6 GB card next to the model, so it is slow but complete.
+            with _memory.use(self._unload):
+                return self._ask(image, context=16384, longest=12000)
+
+    def _ask(self, image, context, longest):
         body = {
             "model": self.model,
             "stream": False,
             "keep_alive": "1m",
             "format": strict_schema(),
-            "options": {"temperature": 0, "num_ctx": 8192 if len(images) <= 2 else 16384, "num_predict": 4096},
-            "messages": [{"role": "user", "content": PROMPT, "images": [jpeg_base64(i) for i in images]}],
+            "options": {"temperature": 0, "num_ctx": context, "num_predict": longest},
+            "messages": [{"role": "user", "content": PROMPT, "images": [jpeg_base64(image)]}],
         }
-        started = time.monotonic()
         try:
             response = httpx.post(f"{config.OLLAMA_URL}/api/chat", json=body, timeout=config.OLLAMA_TIMEOUT_S)
             response.raise_for_status()
             answer = response.json()
+            if answer.get("done_reason") == "length":
+                raise AnswerCutOff("The page has more rows than the local model can write down")
             reading = Reading.model_validate_json(answer["message"]["content"])
         except (httpx.HTTPError, ValidationError, KeyError, ValueError) as exc:
             raise ReaderError(f"The local model gave no usable answer ({type(exc).__name__})") from exc
-        return ReadResult(
-            reading,
-            self.name,
-            time.monotonic() - started,
-            answer.get("prompt_eval_count", 0),
-            answer.get("eval_count", 0),
-        )
+        return reading, answer.get("prompt_eval_count", 0), answer.get("eval_count", 0)

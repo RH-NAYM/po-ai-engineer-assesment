@@ -1,16 +1,24 @@
 {
  "file": "invoice_08.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 10.7,
- "input_tokens": 2654,
- "output_tokens": 388,
+ "seconds": 18.9,
+ "input_tokens": 2994,
+ "output_tokens": 435,
  "reading": {
   "supplier_name": "東京フーズ株式会社",
   "registration_no": "T3030003000303",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "TF-2026-0125",
   "issue_date": "2026年1月25日",
   "due_date": "2026年2月25日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "税率",
+   "金額"
+  ],
   "lines": [
    {
     "description": "冷凍食材セット",

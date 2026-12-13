@@ -16,7 +16,7 @@ const en = {
   readProgress: (done: number, all: number) => `${done} of ${all} read`,
 
   dropTitle: "Drop to add these invoices",
-  dropHint: "or drop PDF, JPG or PNG files anywhere",
+  dropHint: "or drop PDF, photo, scan or Excel files anywhere",
   choose: "Add invoices",
   uploads: "Added now",
   uploading: "Uploading",
@@ -85,7 +85,7 @@ const en = {
 
   actors: { system: "System", AI: "AI", reviewer: "Reviewer", accounting: "Accounting" } as Record<string, string>,
   actions: {
-    received: "Received", same_file: "Same file received again", read: "Read", read_failed: "Could not be read",
+    received: "Received", same_file: "Same file received again", read: "Read", split: "Separated: the file holds several invoices", read_failed: "Could not be read",
     corrected: "Corrected", rechecked: "Checked again", confirmed: "Confirmed", registered: "Registered",
     refused: "Refused by accounting", rejected: "Rejected", sent_again: "Sent to accounting again",
   } as Record<string, string>,
@@ -95,6 +95,7 @@ const en = {
     TAX_RATE: "Tax rate unclear", HANDWRITING: "Handwriting", NOT_CONFIRMED: "Reading not confirmed", MISSING: "Missing detail",
     LINE_MATH: "Line does not multiply", LINE_INCOMPLETE: "Missing quantity", DATE: "Unusual date",
     BANK_CHANGED: "Bank account changed", ADDRESSEE: "Not addressed to us", READ_FAILED: "Not readable",
+    DUE_FROM_TERMS: "Due date from terms", TAX_INCLUDED: "Prices include tax", CURRENCY: "Not in yen",
     UNREACHABLE: "Accounting offline", other: "Refused by accounting", none: "Ready to register",
   } as Record<string, string>,
 };
@@ -113,7 +114,7 @@ const ja: typeof en = {
   readProgress: (done, all) => `${all}件中${done}件を読み取り済み`,
 
   dropTitle: "ドロップして請求書を追加",
-  dropHint: "PDF・JPG・PNGをこの画面にドロップしても追加できます",
+  dropHint: "PDF・写真・スキャン・Excelをこの画面にドロップしても追加できます",
   choose: "請求書を追加",
   uploads: "追加した請求書",
   uploading: "アップロード中",
@@ -182,7 +183,7 @@ const ja: typeof en = {
 
   actors: { system: "システム", AI: "AI", reviewer: "担当者", accounting: "会計システム" },
   actions: {
-    received: "受付", same_file: "同じファイルを再受付", read: "読み取り", read_failed: "読み取り失敗",
+    received: "受付", same_file: "同じファイルを再受付", read: "読み取り", split: "1つのファイルに複数の請求書があるため分割", read_failed: "読み取り失敗",
     corrected: "修正", rechecked: "再チェック", confirmed: "確認", registered: "登録",
     refused: "会計システムが拒否", rejected: "却下", sent_again: "会計システムに再送信",
   },
@@ -192,6 +193,7 @@ const ja: typeof en = {
     TAX_RATE: "税率が不明", HANDWRITING: "手書きあり", NOT_CONFIRMED: "読み取り要確認", MISSING: "項目の不足",
     LINE_MATH: "明細の計算不一致", LINE_INCOMPLETE: "数量の不足", DATE: "日付の確認",
     BANK_CHANGED: "振込先の変更", ADDRESSEE: "宛先が異なる", READ_FAILED: "読み取り不可",
+    DUE_FROM_TERMS: "支払条件から期日を計算", TAX_INCLUDED: "税込価格", CURRENCY: "円建てではない",
     UNREACHABLE: "会計システム停止中", other: "会計システムが拒否", none: "登録できます",
   },
 };

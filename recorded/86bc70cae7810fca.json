@@ -1,9 +1,9 @@
 {
  "file": "invoice_01.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 11.0,
- "input_tokens": 2559,
- "output_tokens": 407,
+ "seconds": 19.9,
+ "input_tokens": 2899,
+ "output_tokens": 442,
  "reading": {
   "supplier_name": "株式会社山田製作所",
   "registration_no": "T1010001000101",
@@ -11,6 +11,13 @@
   "invoice_number": "YM-2026-0107",
   "issue_date": "2026年1月7日",
   "due_date": "2026年2月28日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "精密部品A-100",

@@ -1,22 +1,29 @@
 {
  "file": "invoice_12.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 11.3,
- "input_tokens": 2654,
- "output_tokens": 406,
+ "seconds": 18.9,
+ "input_tokens": 2994,
+ "output_tokens": 435,
  "reading": {
   "supplier_name": "みらいITソリューションズ株式会社",
   "registration_no": "T5050005000505",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "MIT-2026-014",
   "issue_date": "2026年2月10日",
   "due_date": "2026年3月31日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "業務システム改修",
     "quantity": "-",
     "unit": "式",
-    "unit_price": "450,000",
+    "unit_price": "-",
     "tax_rate": "-",
     "amount": "450,000"
    },
@@ -32,7 +39,7 @@
     "description": "値引き",
     "quantity": "-",
     "unit": "式",
-    "unit_price": "△30,000",
+    "unit_price": "-",
     "tax_rate": "-",
     "amount": "△30,000"
    }

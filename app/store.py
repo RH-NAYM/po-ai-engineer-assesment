@@ -31,8 +31,9 @@ class Store:
         self._db = sqlite3.connect(path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(SCHEMA)
-        # A document that was being read when the server stopped is read again
-        self._db.execute("UPDATE documents SET status='queued' WHERE status='reading'")
+        # A document that was being read when the server stopped is read again. "#2" marks the second invoice in a
+        # file; it has no file of its own and comes back when the first one is read
+        self._db.execute("UPDATE documents SET status='queued' WHERE status='reading' AND sha256 NOT LIKE '%#%'")
         self._db.commit()
 
     def _run(self, sql, args=()):
@@ -41,12 +42,12 @@ class Store:
             self._db.commit()
             return cursor
 
-    def add(self, filename, sha256):
+    def add(self, filename, sha256, status="queued"):
         """New document id, or None when exactly this file was received before."""
         try:
             cursor = self._run(
-                "INSERT INTO documents (filename, sha256, status, created, updated) VALUES (?,?,'queued',?,?)",
-                (filename, sha256, now(), now()),
+                "INSERT INTO documents (filename, sha256, status, created, updated) VALUES (?,?,?,?,?)",
+                (filename, sha256, status, now(), now()),
             )
             return cursor.lastrowid
         except sqlite3.IntegrityError:

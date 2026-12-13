@@ -32,6 +32,7 @@ class Reading(BaseModel):
     invoice_number: str
     issue_date: str
     due_date: str
+    columns: list[str] = Field(default_factory=list)  # naming the headings first keeps cells in their column
     lines: list[ReadLine]
     subtotal: str
     taxes: list[ReadTax]
@@ -66,12 +67,14 @@ class Invoice(BaseModel):
     invoice_number: str = ""
     issue_date: Optional[str] = None
     due_date: Optional[str] = None
+    due_terms: str = ""  # set when the date was worked out from words such as 翌月末払い
     lines: list[Line] = Field(default_factory=list)
     subtotal: Optional[int] = None
     taxes: list[Tax] = Field(default_factory=list)
     total: Optional[int] = None
     bank_details: str = ""
     handwriting: list[str] = Field(default_factory=list)
+    tax_included: bool = False  # the paper shows prices with tax; the lines here are converted to without
 
 
 class Finding(BaseModel):

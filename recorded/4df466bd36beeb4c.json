@@ -1,9 +1,9 @@
 {
  "file": "invoice_02.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 142.7,
- "input_tokens": 4706,
- "output_tokens": 1912,
+ "seconds": 48.8,
+ "input_tokens": 5798,
+ "output_tokens": 2097,
  "reading": {
   "supplier_name": "大阪機械工業株式会社",
   "registration_no": "T4040004000404",
@@ -11,6 +11,13 @@
   "invoice_number": "OSK-26-0112",
   "issue_date": "2026年1月12日",
   "due_date": "2026年2月20日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "治具部材 No.001",

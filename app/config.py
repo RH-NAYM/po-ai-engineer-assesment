@@ -33,4 +33,4 @@ INBOX_DIR = Path(_env("INBOX_DIR", str(ROOT / "invoices")))
 RECORDED_DIR = ROOT / "recorded"
 WEB_DIR = ROOT / "web" / "dist"
 MAX_FILE_MB = 20
-MAX_PAGES = 10
+MAX_PAGES = 30

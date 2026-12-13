@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from . import config, partners
 from .accounting import TAX_CODES, api_tax
 from .models import Finding, Invoice
-from .normalize import nfkc, parse_date, squash
+from .normalize import FOREIGN, dates_in, nfkc, parse_date, parse_number, squash
 
 MAX_PAYMENT_DAYS = 180
 LUMP_SUM_UNITS = {"式", "一式"}  # rows that normally carry no quantity or unit price
@@ -57,11 +57,12 @@ def run_checks(invoice: Invoice, ctx: Context) -> list[Finding]:
     _required(invoice, block)
     _dates(invoice, block, review)
     _partner(invoice, ctx, block, review)
-    _amounts(invoice, block, review)
+    _amounts(invoice, ctx, block, review)
     _duplicates(invoice, ctx, block, review)
     _handwriting(invoice, ctx, review)
     _second_reader(invoice, ctx, review)
     _bank_account(invoice, ctx, review)
+    _converted(invoice, ctx, block, review)
     if invoice.addressee and squash(config.OUR_COMPANY) not in squash(invoice.addressee):
         review(
             "ADDRESSEE",
@@ -143,7 +144,7 @@ def _partner(invoice, ctx, block, review):
         )
 
 
-def _amounts(invoice, block, review):
+def _amounts(invoice, ctx, block, review):
     for i, line in enumerate(invoice.lines):
         n = i + 1
         if None not in (line.quantity, line.unit_price, line.amount):
@@ -156,7 +157,7 @@ def _amounts(invoice, block, review):
                     f"Line {n}: {product} is not {yen(line.amount)}.",
                     f"明細{n}行目：{product} が {yen(line.amount)} と一致しません。",
                 )
-        elif line.amount is not None and (line.quantity is not None or line.unit not in LUMP_SUM_UNITS):
+        elif line.amount is not None and not _blank_on_paper(line, ctx):
             # Sums still agree when a quantity is dropped, so nothing else would notice
             review(
                 "LINE_INCOMPLETE",
@@ -221,6 +222,50 @@ def _amounts(invoice, block, review):
         )
 
 
+def _blank_on_paper(line, ctx):
+    """No quantity or price: is that how it was printed? Yes for a lump sum, or when the text inside a digital PDF
+    shows the row with no number but its amount. A scan gives no such proof."""
+    if line.quantity is None and line.unit in LUMP_SUM_UNITS:
+        return True
+    if line.quantity is not None or line.unit_price is not None:
+        return False
+    name = squash(line.description)
+    for row in (ctx.page_text or "").splitlines():
+        cells = row.split("\t")
+        others = [c for c in cells if squash(c) not in name and name not in squash(c) and not dates_in(c)]
+        if name and any(name in squash(c) for c in cells):
+            numbers = [parse_number(c) for c in others if re.search(r"\d", re.sub(r"\d+(?:\.\d+)?\s*[%％]", "", c))]
+            if numbers == [line.amount]:
+                return True
+    return False
+
+
+def _converted(invoice, ctx, block, review):
+    """Values that are not on the paper in this form, and papers that are not in yen."""
+    if invoice.due_terms and invoice.due_date:
+        review(
+            "DUE_FROM_TERMS",
+            "due_date",
+            f"The invoice gives no full due date, only “{invoice.due_terms}”. {invoice.due_date} was worked out from it.",
+            f"お支払期日は「{invoice.due_terms}」とだけ記載されています。{invoice.due_date}はそこから計算した日付です。",
+        )
+    if invoice.tax_included:
+        review(
+            "TAX_INCLUDED",
+            "lines",
+            "The invoice shows prices with tax. The lines were converted to amounts before tax; total and tax are as printed.",
+            "請求書の単価と金額は税込みです。明細は税抜金額に換算しました。合計と消費税は記載のとおりです。",
+        )
+    foreign = FOREIGN.search(nfkc(ctx.page_text))
+    if foreign and not re.search(r"[¥\\円]|JPY", nfkc(ctx.page_text)):
+        block(
+            "CURRENCY",
+            "total",
+            f"The amounts are not in yen ({foreign[0]}). Accounting accepts yen only. Ask accounting which rate to book.",
+            f"金額が円建てではありません（{foreign[0]}）。会計システムは円のみ受け付けます。換算方法を経理担当者に確認してください。",
+        )
+
+
 def _duplicates(invoice, ctx, block, review):
     """The accounting system only refuses the exact same number. One misread character would get past it."""
     if not (invoice.partner_code and invoice.invoice_number):
@@ -273,8 +318,9 @@ def _handwriting(invoice, ctx, review):
         review(
             "HANDWRITING",
             "handwriting",
-            "There is coloured pen or a stamp on the page that the AI did not read. Please look at the image.",
-            "AIが読み取れなかった色ペンの書き込みまたは印影があります。画像を確認してください。",
+            "There is something in colour on the page that the AI did not read: pen, a stamp or coloured print. "
+            "Please look at the image.",
+            "AIが読み取れなかった色付きの部分（ペンの書き込み・印影・カラー印刷）があります。画像を確認してください。",
         )
 
 
@@ -286,7 +332,7 @@ def _second_reader(invoice, ctx, review):
     text = squash(ctx.page_text)
     # Whole numbers only: "250" must not be confirmed by "1,250"
     page_numbers = set(re.findall(r"\d+(?:\.\d+)?", re.sub(r",\s?", "", nfkc(ctx.page_text))))
-    page_dates = set(filter(None, (parse_date(row) for row in ctx.page_text.splitlines())))
+    page_dates = {d for row in ctx.page_text.splitlines() for cell in row.split("\t") for d in dates_in(cell)}
     before = ctx.original or invoice
 
     def unconfirmed(where, english, japanese, value):
@@ -300,15 +346,22 @@ def _second_reader(invoice, ctx, review):
     values = [
         ("invoice_number", *REQUIRED["invoice_number"], invoice.invoice_number, before.invoice_number),
         ("registration_no", "Registration number", "登録番号", invoice.registration_no, before.registration_no),
-        ("subtotal", *REQUIRED["subtotal"], invoice.subtotal, before.subtotal),
         ("total", *REQUIRED["total"], invoice.total, before.total),
     ]
-    if len(before.lines) == len(invoice.lines):
+    # When the (confirmed) lines add up to it and it leads to the (confirmed) total, the subtotal needs no witness.
+    # Some layouts do not print one at all.
+    added = sum(x.amount or 0 for x in invoice.lines)
+    if invoice.subtotal != added or invoice.total != added + sum(t.tax or 0 for t in invoice.taxes):
+        values.append(("subtotal", *REQUIRED["subtotal"], invoice.subtotal, before.subtotal))
+    if len(before.lines) == len(invoice.lines) and not invoice.tax_included:
         for i, (line, old) in enumerate(zip(invoice.lines, before.lines)):
             for key, (en, ja) in CELLS.items():
                 values.append(
                     (f"lines.{i}.{key}", f"Line {i + 1} {en}", f"明細{i + 1}行目の{ja}", getattr(line, key), getattr(old, key))
                 )
+    if "\t" in ctx.page_text and len(before.lines) == len(invoice.lines):  # exact text, from inside a digital PDF
+        for i, (line, old) in enumerate(zip(invoice.lines, before.lines)):
+            values.append((f"lines.{i}.description", f"Line {i + 1} description", f"明細{i + 1}行目の品名", line.description, old.description))
     for where, en, ja, value, old in values:
         if value in (None, "") or value != old:
             continue
@@ -317,7 +370,8 @@ def _second_reader(invoice, ctx, review):
             unconfirmed(where, en, ja, value)
     for where in ("issue_date", "due_date"):
         value = getattr(invoice, where)
-        if value and value == getattr(before, where) and value not in page_dates:
+        worked_out = where == "due_date" and invoice.due_terms
+        if value and value == getattr(before, where) and value not in page_dates and not worked_out:
             unconfirmed(where, *REQUIRED[where], value)
 
 

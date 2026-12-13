@@ -48,7 +48,7 @@ export function Home({ rows, uploads, onUpload }: Props) {
         <div className="add">
           <button className="primary" onClick={() => input.current?.click()}>{t.choose}</button>
           <span>{t.dropHint}</span>
-          <input ref={input} type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png" aria-label={t.choose}
+          <input ref={input} type="file" hidden multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.webp,.heic,.heif,.bmp,.gif,.xlsx,.xlsm" aria-label={t.choose}
             onChange={(e) => { onUpload(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
         </div>
       </div>

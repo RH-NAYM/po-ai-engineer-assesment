@@ -1,16 +1,23 @@
 {
  "file": "invoice_04.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 10.3,
- "input_tokens": 2654,
- "output_tokens": 360,
+ "seconds": 18.1,
+ "input_tokens": 2994,
+ "output_tokens": 408,
  "reading": {
   "supplier_name": "有限会社佐藤商店",
   "registration_no": "T2020002000202",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "SATO-260118",
   "issue_date": "2026/01/18",
   "due_date": "2026/03/31",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "事務用品セット",
@@ -18,7 +25,7 @@
     "unit": "セット",
     "unit_price": "4,800",
     "tax_rate": "-",
-    "amount": "72,000"
+    "amount": "¥72,000"
    },
    {
     "description": "コピー用紙 A4",
@@ -26,18 +33,18 @@
     "unit": "箱",
     "unit_price": "2,450",
     "tax_rate": "-",
-    "amount": "147,000"
+    "amount": "¥147,000"
    }
   ],
-  "subtotal": "219,000",
+  "subtotal": "¥219,000",
   "taxes": [
    {
     "rate": "10%",
     "taxable": "219,000",
-    "tax": "21,900"
+    "tax": "¥21,900"
    }
   ],
-  "total": "240,900",
+  "total": "¥240,900",
   "bank_details": "架空銀行 丸の内支店 普通 1234567",
   "handwriting": [
    "受領",

@@ -1,9 +1,9 @@
 {
  "file": "invoice_09.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 9.6,
- "input_tokens": 2559,
- "output_tokens": 337,
+ "seconds": 10.6,
+ "input_tokens": 2899,
+ "output_tokens": 372,
  "reading": {
   "supplier_name": "大阪機械工業株式会社",
   "registration_no": "T4040004000404",
@@ -11,6 +11,13 @@
   "invoice_number": "OSK-26-0128",
   "issue_date": "2026年1月28日",
   "due_date": "2026年2月20日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "シャフト加工",

@@ -1,9 +1,9 @@
 {
  "file": "invoice_10.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 9.8,
- "input_tokens": 2559,
- "output_tokens": 350,
+ "seconds": 10.6,
+ "input_tokens": 2899,
+ "output_tokens": 378,
  "reading": {
   "supplier_name": "新星ロジスティクス株式会社",
   "registration_no": "T9090009000909",
@@ -11,12 +11,19 @@
   "invoice_number": "SSL-2026-0203",
   "issue_date": "2026年2月3日",
   "due_date": "2026年3月31日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "倉庫保管料(1月分)",
     "quantity": "-",
     "unit": "式",
-    "unit_price": "120,000",
+    "unit_price": "-",
     "tax_rate": "-",
     "amount": "120,000"
    },

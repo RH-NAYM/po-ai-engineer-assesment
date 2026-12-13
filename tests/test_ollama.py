@@ -24,4 +24,4 @@ def test_model_is_released_between_batches_and_never_while_reading():
         worker.start()
     for worker in workers:
         worker.join(timeout=5)
-    assert len(unloads) == 2 and not unsafe  # 12 reads in batches of 4
+    assert len(unloads) == 3 and not unsafe  # 12 reads in batches of 3

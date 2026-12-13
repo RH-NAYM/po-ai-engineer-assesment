@@ -1,6 +1,6 @@
 """The AI readers. Each takes page images and returns a Reading; nothing else in the app knows which one ran."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .. import config
 from ..models import Reading
@@ -17,6 +17,8 @@ class ReadResult:
     seconds: float
     input_tokens: int = 0
     output_tokens: int = 0
+    # Usually one. (reading, page indexes) for every invoice found in the file
+    parts: list[tuple[Reading, list[int]]] = field(default_factory=list)
 
 
 def choose_reader(name=None):

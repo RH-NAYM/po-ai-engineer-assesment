@@ -1,22 +1,29 @@
 {
  "file": "invoice_11.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 9.8,
- "input_tokens": 2654,
- "output_tokens": 336,
+ "seconds": 10.6,
+ "input_tokens": 2994,
+ "output_tokens": 373,
  "reading": {
   "supplier_name": "有限会社佐藤商店",
   "registration_no": "T2020002000202",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "SATO-260205",
   "issue_date": "令和8年2月5日",
   "due_date": "令和8年3月31日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "清掃用品一式",
     "quantity": "-",
     "unit": "式",
-    "unit_price": "34,500",
+    "unit_price": "-",
     "tax_rate": "-",
     "amount": "34,500"
    },

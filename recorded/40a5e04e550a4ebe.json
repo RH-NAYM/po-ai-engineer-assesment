@@ -1,16 +1,24 @@
 {
  "file": "invoice_03.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 19.2,
- "input_tokens": 2559,
- "output_tokens": 503,
+ "seconds": 14.0,
+ "input_tokens": 2899,
+ "output_tokens": 550,
  "reading": {
   "supplier_name": "東京フーズ株式会社",
   "registration_no": "T3030003000303",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "TF-2026-0115",
   "issue_date": "2026年1月15日",
   "due_date": "2026年2月15日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "税率",
+   "金額"
+  ],
   "lines": [
    {
     "description": "業務用コーヒー豆 1kg",

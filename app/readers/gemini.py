@@ -7,6 +7,7 @@ from .. import config
 from ..models import Reading
 from . import ReaderError, ReadResult
 from .ollama import jpeg_base64, strict_schema
+from .pages import group_pages
 from .prompt import PROMPT
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
@@ -20,9 +21,17 @@ class GeminiReader:
         self.name = f"cloud: {self.model}"
 
     def read(self, images, sha256=None):
-        parts = [{"inline_data": {"mime_type": "image/jpeg", "data": jpeg_base64(i)}} for i in images]
+        answers = [self._read_page(image) for image in images]
+        parts = group_pages([a.reading for a in answers])
+        return ReadResult(
+            parts[0][0], self.name, sum(a.seconds for a in answers),
+            sum(a.input_tokens for a in answers), sum(a.output_tokens for a in answers), parts,
+        )
+
+    def _read_page(self, page):
+        image = {"inline_data": {"mime_type": "image/jpeg", "data": jpeg_base64(page)}}
         body = {
-            "contents": [{"parts": [*parts, {"text": PROMPT}]}],
+            "contents": [{"parts": [image, {"text": PROMPT}]}],
             "generationConfig": {
                 "temperature": 0,
                 "responseMimeType": "application/json",

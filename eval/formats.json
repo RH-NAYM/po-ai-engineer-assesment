@@ -1,0 +1,1364 @@
+{
+ "01_web_service": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "INV-000482",
+   "issue_date": "2026-04-10",
+   "due_date": "2026-05-31",
+   "lines": [
+    {
+     "description": "クラウド保守サービス 4月分",
+     "quantity": 1,
+     "unit": "式",
+     "unit_price": 180000,
+     "tax_rate": 10,
+     "amount": 180000
+    },
+    {
+     "description": "追加アカウント",
+     "quantity": 12,
+     "unit": "個",
+     "unit_price": 1500,
+     "tax_rate": 10,
+     "amount": 18000
+    },
+    {
+     "description": "初期設定サポート",
+     "quantity": 3,
+     "unit": "回",
+     "unit_price": 24000,
+     "tax_rate": 10,
+     "amount": 72000
+    }
+   ],
+   "subtotal": 270000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 270000,
+     "tax": 27000
+    }
+   ],
+   "total": 297000,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "02_reduced_rate_mark": [
+  {
+   "supplier_name": "東京フーズ株式会社",
+   "registration_no": "T3030003000303",
+   "invoice_number": "26-0417",
+   "issue_date": "2026-04-17",
+   "due_date": "2026-05-20",
+   "lines": [
+    {
+     "description": "国産米 コシヒカリ10kg",
+     "quantity": 20,
+     "unit": "袋",
+     "unit_price": 4980,
+     "tax_rate": 8,
+     "amount": 99600
+    },
+    {
+     "description": "紙皿 100枚入",
+     "quantity": 15,
+     "unit": "個",
+     "unit_price": 640,
+     "tax_rate": 10,
+     "amount": 9600
+    },
+    {
+     "description": "緑茶 ペットボトル",
+     "quantity": 48,
+     "unit": "本",
+     "unit_price": 118,
+     "tax_rate": 8,
+     "amount": 5664
+    },
+    {
+     "description": "割り箸 業務用",
+     "quantity": 8,
+     "unit": "箱",
+     "unit_price": 2150,
+     "tax_rate": 10,
+     "amount": 17200
+    }
+   ],
+   "subtotal": 132064,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 26800,
+     "tax": 2680
+    },
+    {
+     "rate": 8,
+     "taxable": 105264,
+     "tax": 8421
+    }
+   ],
+   "total": 143165,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "03_english": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "MIT-E-0031",
+   "issue_date": "2026-03-05",
+   "due_date": "2026-04-30",
+   "lines": [
+    {
+     "description": "Website redesign, phase 2",
+     "quantity": 1,
+     "unit": "lot",
+     "unit_price": 650000,
+     "tax_rate": 10,
+     "amount": 650000
+    },
+    {
+     "description": "User testing sessions",
+     "quantity": 6,
+     "unit": "session",
+     "unit_price": 35000,
+     "tax_rate": 10,
+     "amount": 210000
+    },
+    {
+     "description": "Icon set",
+     "quantity": 24,
+     "unit": "pcs",
+     "unit_price": 1800,
+     "tax_rate": 10,
+     "amount": 43200
+    }
+   ],
+   "subtotal": 903200,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 903200,
+     "tax": 90320
+    }
+   ],
+   "total": 993520,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "04_terms_no_subtotal": [
+  {
+   "supplier_name": "大阪機械工業株式会社",
+   "registration_no": "T4040004000404",
+   "invoice_number": "第2604-118号",
+   "issue_date": "2026-04-30",
+   "due_date": "2026-05-31",
+   "lines": [
+    {
+     "description": "フランジ FL-80",
+     "quantity": 30,
+     "unit": "枚",
+     "unit_price": 2350,
+     "tax_rate": 10,
+     "amount": 70500
+    },
+    {
+     "description": "軸受ユニット UCP205",
+     "quantity": 16,
+     "unit": "個",
+     "unit_price": 1890,
+     "tax_rate": 10,
+     "amount": 30240
+    },
+    {
+     "description": "切削油 18L",
+     "quantity": 4,
+     "unit": "缶",
+     "unit_price": 9800,
+     "tax_rate": 10,
+     "amount": 39200
+    },
+    {
+     "description": "返品 フランジ FL-80",
+     "quantity": -2,
+     "unit": "枚",
+     "unit_price": 2350,
+     "tax_rate": 10,
+     "amount": -4700
+    }
+   ],
+   "subtotal": 135240,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 135240,
+     "tax": 13524
+    }
+   ],
+   "total": 148764,
+   "handwriting": [],
+   "outcome": "review",
+   "expect": [
+    "DUE_FROM_TERMS"
+   ]
+  }
+ ],
+ "05_tax_included": [
+  {
+   "supplier_name": "有限会社佐藤商店",
+   "registration_no": "T2020002000202",
+   "invoice_number": "S-260422",
+   "issue_date": "2026-04-22",
+   "due_date": "2026-05-31",
+   "lines": [
+    {
+     "description": "コピー用紙 A4",
+     "quantity": 10,
+     "unit": "",
+     "unit_price": 2500,
+     "tax_rate": 10,
+     "amount": 25000
+    },
+    {
+     "description": "ボールペン 黒",
+     "quantity": 50,
+     "unit": "",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 6000
+    },
+    {
+     "description": "ファイルボックス",
+     "quantity": 6,
+     "unit": "",
+     "unit_price": 1100,
+     "tax_rate": 10,
+     "amount": 6600
+    }
+   ],
+   "subtotal": 37600,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 37600,
+     "tax": 3760
+    }
+   ],
+   "total": 41360,
+   "handwriting": [],
+   "outcome": "review",
+   "expect": [
+    "TAX_INCLUDED"
+   ]
+  }
+ ],
+ "06_long_three_pages": [
+  {
+   "supplier_name": "大阪機械工業株式会社",
+   "registration_no": "T4040004000404",
+   "invoice_number": "OSK-26-0430",
+   "issue_date": "2026-04-30",
+   "due_date": "2026-06-20",
+   "lines": [
+    {
+     "description": "割りピン B28-001",
+     "quantity": 335,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 4020
+    },
+    {
+     "description": "平座金 A26-002",
+     "quantity": 300,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 3600
+    },
+    {
+     "description": "オイルシール B5-003",
+     "quantity": 46,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 52900
+    },
+    {
+     "description": "スナップリング A18-004",
+     "quantity": 48,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 55200
+    },
+    {
+     "description": "六角ボルト A17-005",
+     "quantity": 324,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 3888
+    },
+    {
+     "description": "ベアリング M6-006",
+     "quantity": 115,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 1380
+    },
+    {
+     "description": "オイルシール B21-007",
+     "quantity": 216,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 9720
+    },
+    {
+     "description": "オイルシール A39-008",
+     "quantity": 159,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 7155
+    },
+    {
+     "description": "平座金 B26-009",
+     "quantity": 51,
+     "unit": "個",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 918
+    },
+    {
+     "description": "ベアリング A42-010",
+     "quantity": 107,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 286760
+    },
+    {
+     "description": "Vベルト M52-011",
+     "quantity": 162,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 434160
+    },
+    {
+     "description": "ベアリング M26-012",
+     "quantity": 155,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 18600
+    },
+    {
+     "description": "ばね座金 B8-013",
+     "quantity": 296,
+     "unit": "個",
+     "unit_price": 236,
+     "tax_rate": 10,
+     "amount": 69856
+    },
+    {
+     "description": "オイルシール M59-014",
+     "quantity": 177,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 474360
+    },
+    {
+     "description": "皿小ねじ A10-015",
+     "quantity": 264,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 303600
+    },
+    {
+     "description": "ばね座金 C12-016",
+     "quantity": 252,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 289800
+    },
+    {
+     "description": "六角ボルト A51-017",
+     "quantity": 287,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 137760
+    },
+    {
+     "description": "割りピン C41-018",
+     "quantity": 256,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 686080
+    },
+    {
+     "description": "平座金 A20-019",
+     "quantity": 244,
+     "unit": "個",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 4392
+    },
+    {
+     "description": "六角ボルト C44-020",
+     "quantity": 297,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 795960
+    },
+    {
+     "description": "皿小ねじ M59-021",
+     "quantity": 344,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 165120
+    },
+    {
+     "description": "六角ボルト M25-022",
+     "quantity": 88,
+     "unit": "個",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 1584
+    },
+    {
+     "description": "Oリング A16-023",
+     "quantity": 395,
+     "unit": "個",
+     "unit_price": 236,
+     "tax_rate": 10,
+     "amount": 93220
+    },
+    {
+     "description": "ばね座金 B28-024",
+     "quantity": 202,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 541360
+    },
+    {
+     "description": "平座金 B31-025",
+     "quantity": 207,
+     "unit": "個",
+     "unit_price": 236,
+     "tax_rate": 10,
+     "amount": 48852
+    },
+    {
+     "description": "ばね座金 M58-026",
+     "quantity": 283,
+     "unit": "個",
+     "unit_price": 236,
+     "tax_rate": 10,
+     "amount": 66788
+    },
+    {
+     "description": "カップリング M25-027",
+     "quantity": 351,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 403650
+    },
+    {
+     "description": "六角ナット B8-028",
+     "quantity": 92,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 4140
+    },
+    {
+     "description": "六角ナット B3-029",
+     "quantity": 250,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 11250
+    },
+    {
+     "description": "皿小ねじ C3-030",
+     "quantity": 76,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 87400
+    },
+    {
+     "description": "オイルシール C42-031",
+     "quantity": 291,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 139680
+    },
+    {
+     "description": "ばね座金 A32-032",
+     "quantity": 350,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 402500
+    },
+    {
+     "description": "スナップリング M28-033",
+     "quantity": 55,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 147400
+    },
+    {
+     "description": "Vベルト M6-034",
+     "quantity": 99,
+     "unit": "個",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 1782
+    },
+    {
+     "description": "六角ナット M13-035",
+     "quantity": 58,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 27840
+    },
+    {
+     "description": "ベアリング A9-036",
+     "quantity": 2,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 90
+    },
+    {
+     "description": "オイルシール A26-037",
+     "quantity": 316,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 3792
+    },
+    {
+     "description": "平座金 B42-038",
+     "quantity": 194,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 8730
+    },
+    {
+     "description": "Vベルト C25-039",
+     "quantity": 310,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 148800
+    },
+    {
+     "description": "Oリング A10-040",
+     "quantity": 251,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 672680
+    },
+    {
+     "description": "Oリング M22-041",
+     "quantity": 45,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 2025
+    },
+    {
+     "description": "平座金 C50-042",
+     "quantity": 137,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 367160
+    },
+    {
+     "description": "カップリング B36-043",
+     "quantity": 13,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 1560
+    },
+    {
+     "description": "オイルシール C12-044",
+     "quantity": 355,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 4260
+    },
+    {
+     "description": "オイルシール C44-045",
+     "quantity": 48,
+     "unit": "個",
+     "unit_price": 236,
+     "tax_rate": 10,
+     "amount": 11328
+    },
+    {
+     "description": "オイルシール C13-046",
+     "quantity": 184,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 22080
+    },
+    {
+     "description": "オイルシール C43-047",
+     "quantity": 116,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 13920
+    },
+    {
+     "description": "六角ナット M50-048",
+     "quantity": 118,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 14160
+    },
+    {
+     "description": "オイルシール M25-049",
+     "quantity": 376,
+     "unit": "個",
+     "unit_price": 12,
+     "tax_rate": 10,
+     "amount": 4512
+    },
+    {
+     "description": "六角ボルト C33-050",
+     "quantity": 134,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 16080
+    },
+    {
+     "description": "カップリング C31-051",
+     "quantity": 372,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 178560
+    },
+    {
+     "description": "割りピン A17-052",
+     "quantity": 54,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 6480
+    },
+    {
+     "description": "Oリング B24-053",
+     "quantity": 106,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 284080
+    },
+    {
+     "description": "ベアリング A33-054",
+     "quantity": 336,
+     "unit": "個",
+     "unit_price": 480,
+     "tax_rate": 10,
+     "amount": 161280
+    },
+    {
+     "description": "Vベルト A56-055",
+     "quantity": 340,
+     "unit": "個",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 6120
+    },
+    {
+     "description": "スナップリング B33-056",
+     "quantity": 93,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 106950
+    },
+    {
+     "description": "Vベルト C8-057",
+     "quantity": 371,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 426650
+    },
+    {
+     "description": "Oリング M50-058",
+     "quantity": 45,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 2025
+    },
+    {
+     "description": "ばね座金 B4-059",
+     "quantity": 79,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 211720
+    },
+    {
+     "description": "Vベルト B42-060",
+     "quantity": 307,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 822760
+    },
+    {
+     "description": "Vベルト C12-061",
+     "quantity": 282,
+     "unit": "個",
+     "unit_price": 45,
+     "tax_rate": 10,
+     "amount": 12690
+    },
+    {
+     "description": "六角ボルト A54-062",
+     "quantity": 373,
+     "unit": "個",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 6714
+    },
+    {
+     "description": "オイルシール B30-063",
+     "quantity": 101,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 12120
+    },
+    {
+     "description": "六角ボルト C16-064",
+     "quantity": 151,
+     "unit": "個",
+     "unit_price": 120,
+     "tax_rate": 10,
+     "amount": 18120
+    },
+    {
+     "description": "ベアリング C19-065",
+     "quantity": 280,
+     "unit": "個",
+     "unit_price": 1150,
+     "tax_rate": 10,
+     "amount": 322000
+    },
+    {
+     "description": "ばね座金 A50-066",
+     "quantity": 183,
+     "unit": "個",
+     "unit_price": 2680,
+     "tax_rate": 10,
+     "amount": 490440
+    }
+   ],
+   "subtotal": 10142561,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 10142561,
+     "tax": 1014256
+    }
+   ],
+   "total": 11156817,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "07_landscape_colour": [
+  {
+   "supplier_name": "株式会社山田製作所",
+   "registration_no": "T1010001000101",
+   "invoice_number": "YM26-0388",
+   "issue_date": "2026-05-01",
+   "due_date": "2026-06-30",
+   "lines": [
+    {
+     "description": "金型メンテナンス",
+     "quantity": 2,
+     "unit": "台",
+     "unit_price": 86000,
+     "tax_rate": 10,
+     "amount": 172000
+    },
+    {
+     "description": "試作品加工 TR-9",
+     "quantity": 5,
+     "unit": "個",
+     "unit_price": 17400,
+     "tax_rate": 10,
+     "amount": 87000
+    },
+    {
+     "description": "特別値引",
+     "quantity": null,
+     "unit": "",
+     "unit_price": null,
+     "tax_rate": 10,
+     "amount": -9000
+    }
+   ],
+   "subtotal": 250000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 250000,
+     "tax": 25000
+    }
+   ],
+   "total": 275000,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "08_hours": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "2026-C-019",
+   "issue_date": "2026-05-12",
+   "due_date": "2026-06-30",
+   "lines": [
+    {
+     "description": "設計レビュー",
+     "quantity": 12.5,
+     "unit": "h",
+     "unit_price": 9600,
+     "tax_rate": 10,
+     "amount": 120000
+    },
+    {
+     "description": "実装支援",
+     "quantity": 40,
+     "unit": "h",
+     "unit_price": 8800,
+     "tax_rate": 10,
+     "amount": 352000
+    },
+    {
+     "description": "交通費",
+     "quantity": null,
+     "unit": "",
+     "unit_price": null,
+     "tax_rate": 10,
+     "amount": 3240
+    }
+   ],
+   "subtotal": 475240,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 475240,
+     "tax": 47524
+    }
+   ],
+   "total": 522764,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "09_no_quantity_columns": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "R-2605",
+   "issue_date": "2026-05-25",
+   "due_date": "2026-06-25",
+   "lines": [
+    {
+     "description": "オフィスネットワーク保守料 5月分",
+     "quantity": null,
+     "unit": "",
+     "unit_price": null,
+     "tax_rate": 10,
+     "amount": 85000
+    },
+    {
+     "description": "バックアップサービス利用料 5月分",
+     "quantity": null,
+     "unit": "",
+     "unit_price": null,
+     "tax_rate": 10,
+     "amount": 22000
+    }
+   ],
+   "subtotal": 107000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 107000,
+     "tax": 10700
+    }
+   ],
+   "total": 117700,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "10_phone_photo": [
+  {
+   "supplier_name": "有限会社佐藤商店",
+   "registration_no": "T2020002000202",
+   "invoice_number": "SATO-260511",
+   "issue_date": "2026-05-11",
+   "due_date": "2026-06-30",
+   "lines": [
+    {
+     "description": "清掃用品セット",
+     "quantity": 6,
+     "unit": "セット",
+     "unit_price": 5400,
+     "tax_rate": 10,
+     "amount": 32400
+    },
+    {
+     "description": "ゴミ袋 45L",
+     "quantity": 20,
+     "unit": "箱",
+     "unit_price": 1980,
+     "tax_rate": 10,
+     "amount": 39600
+    }
+   ],
+   "subtotal": 72000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 72000,
+     "tax": 7200
+    }
+   ],
+   "total": 79200,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "11_sideways_scan": [
+  {
+   "supplier_name": "東京フーズ株式会社",
+   "registration_no": "T3030003000303",
+   "invoice_number": "TF-2026-0519",
+   "issue_date": "2026-05-19",
+   "due_date": "2026-06-25",
+   "lines": [
+    {
+     "description": "保冷ボックス",
+     "quantity": 14,
+     "unit": "個",
+     "unit_price": 3600,
+     "tax_rate": 10,
+     "amount": 50400
+    },
+    {
+     "description": "台車",
+     "quantity": 2,
+     "unit": "台",
+     "unit_price": 18500,
+     "tax_rate": 10,
+     "amount": 37000
+    }
+   ],
+   "subtotal": 87400,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 87400,
+     "tax": 8740
+    }
+   ],
+   "total": 96140,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "12_two_invoices": [
+  {
+   "supplier_name": "株式会社山田製作所",
+   "registration_no": "T1010001000101",
+   "invoice_number": "YM-2026-0520",
+   "issue_date": "2026-05-20",
+   "due_date": "2026-06-30",
+   "lines": [
+    {
+     "description": "精密部品A-100",
+     "quantity": 60,
+     "unit": "個",
+     "unit_price": 1250,
+     "tax_rate": 10,
+     "amount": 75000
+    }
+   ],
+   "subtotal": 75000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 75000,
+     "tax": 7500
+    }
+   ],
+   "total": 82500,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  },
+  {
+   "supplier_name": "株式会社山田製作所",
+   "registration_no": "T1010001000101",
+   "invoice_number": "YM-2026-0521",
+   "issue_date": "2026-05-21",
+   "due_date": "2026-06-30",
+   "lines": [
+    {
+     "description": "精密部品B-220",
+     "quantity": 25,
+     "unit": "個",
+     "unit_price": 3400,
+     "tax_rate": 10,
+     "amount": 85000
+    },
+    {
+     "description": "治具製作",
+     "quantity": 1,
+     "unit": "式",
+     "unit_price": 48000,
+     "tax_rate": 10,
+     "amount": 48000
+    }
+   ],
+   "subtotal": 133000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 133000,
+     "tax": 13300
+    }
+   ],
+   "total": 146300,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "13_us_dollars": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "US-0093",
+   "issue_date": "2026-05-07",
+   "due_date": "2026-06-07",
+   "lines": [
+    {
+     "description": "Cloud hosting, May",
+     "quantity": 1,
+     "unit": "month",
+     "unit_price": 1200,
+     "tax_rate": 10,
+     "amount": 1200
+    }
+   ],
+   "subtotal": 1200,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 1200,
+     "tax": 120
+    }
+   ],
+   "total": 1320,
+   "handwriting": [],
+   "outcome": "review",
+   "expect": [
+    "CURRENCY"
+   ]
+  }
+ ],
+ "14_fax_tiff": [
+  {
+   "supplier_name": "東京フーズ株式会社",
+   "registration_no": "T3030003000303",
+   "invoice_number": "TF-FAX-077",
+   "issue_date": "2026-05-31",
+   "due_date": "2026-07-10",
+   "lines": [
+    {
+     "description": "定期配送 4月1回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 4月2回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 4月3回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 13800,
+     "tax_rate": 10,
+     "amount": 13800
+    },
+    {
+     "description": "定期配送 4月4回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 4月5回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 15600,
+     "tax_rate": 10,
+     "amount": 15600
+    },
+    {
+     "description": "定期配送 4月6回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 4月7回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 4月8回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 13800,
+     "tax_rate": 10,
+     "amount": 13800
+    },
+    {
+     "description": "定期配送 5月1回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 5月2回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 5月3回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 13800,
+     "tax_rate": 10,
+     "amount": 13800
+    },
+    {
+     "description": "定期配送 5月4回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 5月5回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 15600,
+     "tax_rate": 10,
+     "amount": 15600
+    },
+    {
+     "description": "定期配送 5月6回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 5月7回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 12400,
+     "tax_rate": 10,
+     "amount": 12400
+    },
+    {
+     "description": "定期配送 5月8回目",
+     "quantity": 1,
+     "unit": "回",
+     "unit_price": 13800,
+     "tax_rate": 10,
+     "amount": 13800
+    }
+   ],
+   "subtotal": 210400,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 210400,
+     "tax": 21040
+    }
+   ],
+   "total": 231440,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "15_excel": [
+  {
+   "supplier_name": "大阪機械工業株式会社",
+   "registration_no": "T4040004000404",
+   "invoice_number": "X-260603",
+   "issue_date": "2026-06-03",
+   "due_date": "2026-07-31",
+   "lines": [
+    {
+     "description": "モーター 0.75kW",
+     "quantity": 3,
+     "unit": "台",
+     "unit_price": 28400,
+     "tax_rate": 10,
+     "amount": 85200
+    },
+    {
+     "description": "インバータ",
+     "quantity": 3,
+     "unit": "台",
+     "unit_price": 19800,
+     "tax_rate": 10,
+     "amount": 59400
+    },
+    {
+     "description": "配線部材",
+     "quantity": 1,
+     "unit": "式",
+     "unit_price": 12500,
+     "tax_rate": 10,
+     "amount": 12500
+    }
+   ],
+   "subtotal": 157100,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 157100,
+     "tax": 15710
+    }
+   ],
+   "total": 172810,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "16_unknown_supplier": [
+  {
+   "supplier_name": "合同会社あおぞら印刷",
+   "registration_no": "T9121200005555",
+   "invoice_number": "AO/26/0042",
+   "issue_date": "2026-06-01",
+   "due_date": "2026-06-30",
+   "lines": [
+    {
+     "description": "名刺 両面カラー",
+     "quantity": 500,
+     "unit": "枚",
+     "unit_price": 18,
+     "tax_rate": 10,
+     "amount": 9000
+    },
+    {
+     "description": "封筒 角2 社名入り",
+     "quantity": 1000,
+     "unit": "枚",
+     "unit_price": 27,
+     "tax_rate": 10,
+     "amount": 27000
+    }
+   ],
+   "subtotal": 36000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 36000,
+     "tax": 3600
+    }
+   ],
+   "total": 39600,
+   "handwriting": [],
+   "outcome": "review",
+   "expect": [
+    "PARTNER_NOT_FOUND"
+   ]
+  }
+ ]
+}

@@ -1,16 +1,23 @@
 {
  "file": "invoice_06.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 9.6,
- "input_tokens": 2614,
- "output_tokens": 331,
+ "seconds": 10.6,
+ "input_tokens": 2954,
+ "output_tokens": 374,
  "reading": {
   "supplier_name": "ヤマダ製作所",
   "registration_no": "T1010001000101",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "YM-2026-0122",
   "issue_date": "2026年1月22日",
   "due_date": "2026年2月28日",
+  "columns": [
+   "品名・摘要",
+   "数量",
+   "単位",
+   "単価",
+   "金額"
+  ],
   "lines": [
    {
     "description": "表面処理加工",

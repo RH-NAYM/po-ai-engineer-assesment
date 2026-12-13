@@ -1,6 +1,6 @@
 # Invoice intake
 
-Reads supplier invoices (PDF or scan, in Japanese), checks every reading with rules that do not depend on the AI,
+Reads supplier invoices in any layout (PDF, scan, photo or Excel, in Japanese or English), checks every reading with rules that do not depend on the AI,
 registers the clean ones in the accounting system, and gives the rest to a person with the reason.
 
 The reasoning behind it is in [SUBMISSION.md](SUBMISSION.md).
@@ -15,7 +15,7 @@ The reasoning behind it is in [SUBMISSION.md](SUBMISSION.md).
 
 Then open <http://localhost:8000>. You need Python 3.10 or newer on Linux or macOS. The first start installs the Python
 packages into `.venv`. The script starts the accounting API on port 8080 (or uses yours if it is already running),
-then reads everything in `invoices/`, several at once (about 3 minutes for the 12 samples with the local model).
+then reads everything in `invoices/`, several at once (about 4 minutes for the 12 samples with the local model).
 
 | You have | What happens |
 |---|---|
@@ -29,6 +29,11 @@ the registered ones are sent to it again. `./run.sh --fresh` deletes everything 
 **Add your own invoices** by dropping files on the first page. `samples/new_invoice.pdf` is one the system has not seen:
 it should register by itself. Adding the same file twice is noticed.
 
+**Any layout, no templates.** A new supplier needs no setup here; it only has to be in the accounting system. PDF, JPG, PNG,
+TIFF, WebP, HEIC and Excel (.xlsx) work, also sideways scans, long invoices, and files holding several invoices.
+`samples/formats/` and `samples/formats_unseen/` have 23 files to try. When something cannot be read or proven, a person
+gets the page beside a form with the reason, so an invoice is never lost.
+
 **Language:** the switch at the top right changes everything between 日本語 and English.
 
 ## What you should see
@@ -39,7 +44,7 @@ Seven invoices register by themselves and five wait for a person: 04 and 08 (han
 ## How it works
 
 ```
-PDF / scan ─▶ page images ─▶ AI reader ────────▶ text as printed ─▶ dates and numbers ─▶ checks ─┬─▶ register, read back
+Any file   ─▶ page images ─▶ AI reader ────────▶ text as printed ─▶ dates and numbers ─▶ checks ─┬─▶ register, read back
                    │         (local or Gemini)                      (code, not AI)          ▲    │
                    └───────▶ second reader ─────────────────────────────────────────────────┘    └─▶ review screen
                              (PDF text layer, or OCR)                partner master, earlier invoices
@@ -47,9 +52,9 @@ PDF / scan ─▶ page images ─▶ AI reader ────────▶ text 
 
 | File | Job |
 |---|---|
-| `app/loader.py` | File to page images, second-reader text, coloured pen detection |
-| `app/readers/` | The AI readers behind one interface, and the prompt |
-| `app/normalize.py` | Printed text to dates and numbers: 令和8年, △30,000, ¥ |
+| `app/loader.py` | Any file to upright page images, second-reader text, coloured pen detection |
+| `app/readers/` | The AI readers behind one interface, the prompt, and joining or splitting pages (`pages.py`) |
+| `app/normalize.py` | Printed text to dates and numbers: 令和8年, △30,000, 翌月末払い. Fills gaps the sums prove |
 | `app/partners.py` | Printed supplier to partner code |
 | `app/checks.py` | Every rule that can stop an invoice |
 | `app/accounting.py` | Accounting API client and its constraints |
@@ -62,6 +67,7 @@ PDF / scan ─▶ page images ─▶ AI reader ────────▶ text 
 ```bash
 .venv/bin/python -m pytest -q                      # no AI needed
 .venv/bin/python -m eval.evaluate ollama           # accuracy against hand-checked answers
+.venv/bin/python -m eval.formats ollama            # 17 invoices in other layouts; --unseen for 7 more
 .venv/bin/python -m eval.stress                    # badly re-scanned copies: what slips through?
 ```
 

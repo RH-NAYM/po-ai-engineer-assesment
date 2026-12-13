@@ -1,0 +1,724 @@
+{
+ "21_old_style": [
+  {
+   "supplier_name": "株式会社山田製作所",
+   "registration_no": "T1010001000101",
+   "invoice_number": "ヤ-0612",
+   "issue_date": "2026-06-10",
+   "due_date": "2026-07-31",
+   "lines": [
+    {
+     "description": "シャフト研磨加工",
+     "quantity": 40,
+     "unit": "本",
+     "unit_price": 1850,
+     "tax_rate": 10,
+     "amount": 74000
+    },
+    {
+     "description": "キー溝加工",
+     "quantity": 40,
+     "unit": "箇所",
+     "unit_price": 620,
+     "tax_rate": 10,
+     "amount": 24800
+    },
+    {
+     "description": "材料支給差引",
+     "quantity": null,
+     "unit": "",
+     "unit_price": null,
+     "tax_rate": 10,
+     "amount": -6400
+    }
+   ],
+   "subtotal": 92400,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 92400,
+     "tax": 9240
+    }
+   ],
+   "total": 101640,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "22_construction": [
+  {
+   "supplier_name": "大阪機械工業株式会社",
+   "registration_no": "T4040004000404",
+   "invoice_number": "工26-088",
+   "issue_date": "2026-06-12",
+   "due_date": "2026-07-31",
+   "lines": [
+    {
+     "description": "床下地補修",
+     "quantity": 12.5,
+     "unit": "㎡",
+     "unit_price": 4800,
+     "tax_rate": 10,
+     "amount": 60000
+    },
+    {
+     "description": "長尺シート貼り",
+     "quantity": 48,
+     "unit": "㎡",
+     "unit_price": 3650,
+     "tax_rate": 10,
+     "amount": 175200
+    },
+    {
+     "description": "諸経費",
+     "quantity": 1,
+     "unit": "式",
+     "unit_price": 28000,
+     "tax_rate": 10,
+     "amount": 28000
+    },
+    {
+     "description": "出精値引き",
+     "quantity": null,
+     "unit": "",
+     "unit_price": null,
+     "tax_rate": 10,
+     "amount": -13200
+    }
+   ],
+   "subtotal": 250000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 250000,
+     "tax": 25000
+    }
+   ],
+   "total": 275000,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "23_bilingual": [
+  {
+   "supplier_name": "東京フーズ株式会社",
+   "registration_no": "T3030003000303",
+   "invoice_number": "TF-EX-204",
+   "issue_date": "2026-06-15",
+   "due_date": "2026-07-15",
+   "lines": [
+    {
+     "description": "ドリップバッグ / Drip bags",
+     "quantity": 300,
+     "unit": "袋",
+     "unit_price": 95,
+     "tax_rate": 8,
+     "amount": 28500
+    },
+    {
+     "description": "マグカップ / Mug",
+     "quantity": 36,
+     "unit": "個",
+     "unit_price": 780,
+     "tax_rate": 10,
+     "amount": 28080
+    },
+    {
+     "description": "焙煎豆 / Roasted beans",
+     "quantity": 18,
+     "unit": "kg",
+     "unit_price": 2900,
+     "tax_rate": 8,
+     "amount": 52200
+    }
+   ],
+   "subtotal": 108780,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 28080,
+     "tax": 2808
+    },
+    {
+     "rate": 8,
+     "taxable": 80700,
+     "tax": 6456
+    }
+   ],
+   "total": 118044,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "24_two_line_rows": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "W2606-31",
+   "issue_date": "2026-06-18",
+   "due_date": "2026-07-31",
+   "lines": [
+    {
+     "description": "サーバー移行作業",
+     "quantity": 3,
+     "unit": "人日",
+     "unit_price": 52000,
+     "tax_rate": 10,
+     "amount": 156000
+    },
+    {
+     "description": "監視設定",
+     "quantity": 8,
+     "unit": "台",
+     "unit_price": 6500,
+     "tax_rate": 10,
+     "amount": 52000
+    },
+    {
+     "description": "マニュアル作成",
+     "quantity": 1,
+     "unit": "式",
+     "unit_price": 45000,
+     "tax_rate": 10,
+     "amount": 45000
+    }
+   ],
+   "subtotal": 253000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 253000,
+     "tax": 25300
+    }
+   ],
+   "total": 278300,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "25_scan_with_seal": [
+  {
+   "supplier_name": "有限会社佐藤商店",
+   "registration_no": "T2020002000202",
+   "invoice_number": "SS-0619",
+   "issue_date": "2026-06-19",
+   "due_date": "2026-07-31",
+   "lines": [
+    {
+     "description": "事務用チェア",
+     "quantity": 4,
+     "unit": "脚",
+     "unit_price": 16800,
+     "tax_rate": 10,
+     "amount": 67200
+    },
+    {
+     "description": "組立設置費",
+     "quantity": 1,
+     "unit": "式",
+     "unit_price": 8000,
+     "tax_rate": 10,
+     "amount": 8000
+    }
+   ],
+   "subtotal": 75200,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 75200,
+     "tax": 7520
+    }
+   ],
+   "total": 82720,
+   "handwriting": [],
+   "outcome": "review",
+   "expect": [
+    "HANDWRITING"
+   ]
+  }
+ ],
+ "26_dense_page": [
+  {
+   "supplier_name": "大阪機械工業株式会社",
+   "registration_no": "T4040004000404",
+   "invoice_number": "D-26-0622",
+   "issue_date": "2026-06-22",
+   "due_date": "2026-08-20",
+   "lines": [
+    {
+     "description": "リベット N562",
+     "quantity": 525,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 30450
+    },
+    {
+     "description": "ワッシャ L923",
+     "quantity": 529,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 12167
+    },
+    {
+     "description": "ブッシュ L196",
+     "quantity": 462,
+     "unit": "個",
+     "unit_price": 14,
+     "tax_rate": 10,
+     "amount": 6468
+    },
+    {
+     "description": "ワッシャ K651",
+     "quantity": 834,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 108420
+    },
+    {
+     "description": "ナット N563",
+     "quantity": 674,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 87620
+    },
+    {
+     "description": "ブッシュ L738",
+     "quantity": 20,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 1160
+    },
+    {
+     "description": "ナット K136",
+     "quantity": 199,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 1791
+    },
+    {
+     "description": "ブッシュ K896",
+     "quantity": 480,
+     "unit": "個",
+     "unit_price": 14,
+     "tax_rate": 10,
+     "amount": 6720
+    },
+    {
+     "description": "リベット L631",
+     "quantity": 244,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 31720
+    },
+    {
+     "description": "スペーサ N104",
+     "quantity": 683,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 4781
+    },
+    {
+     "description": "リベット M516",
+     "quantity": 569,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 3983
+    },
+    {
+     "description": "スペーサ M876",
+     "quantity": 240,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 13920
+    },
+    {
+     "description": "スペーサ K171",
+     "quantity": 581,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 4067
+    },
+    {
+     "description": "リベット K966",
+     "quantity": 302,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 6946
+    },
+    {
+     "description": "ナット K967",
+     "quantity": 706,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 4942
+    },
+    {
+     "description": "ワッシャ L153",
+     "quantity": 486,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 11178
+    },
+    {
+     "description": "リベット N174",
+     "quantity": 584,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 75920
+    },
+    {
+     "description": "ワッシャ M444",
+     "quantity": 94,
+     "unit": "個",
+     "unit_price": 14,
+     "tax_rate": 10,
+     "amount": 1316
+    },
+    {
+     "description": "スペーサ K519",
+     "quantity": 781,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 5467
+    },
+    {
+     "description": "ワッシャ L823",
+     "quantity": 108,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 756
+    },
+    {
+     "description": "ナット N916",
+     "quantity": 503,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 4527
+    },
+    {
+     "description": "ブッシュ L558",
+     "quantity": 526,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 4734
+    },
+    {
+     "description": "ワッシャ N759",
+     "quantity": 397,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 2779
+    },
+    {
+     "description": "リベット N317",
+     "quantity": 5,
+     "unit": "個",
+     "unit_price": 14,
+     "tax_rate": 10,
+     "amount": 70
+    },
+    {
+     "description": "ブッシュ M120",
+     "quantity": 220,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 1980
+    },
+    {
+     "description": "リベット K143",
+     "quantity": 154,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 1386
+    },
+    {
+     "description": "リベット M109",
+     "quantity": 796,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 46168
+    },
+    {
+     "description": "スペーサ M495",
+     "quantity": 80,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 560
+    },
+    {
+     "description": "ナット L696",
+     "quantity": 656,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 5904
+    },
+    {
+     "description": "ナット M480",
+     "quantity": 642,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 14766
+    },
+    {
+     "description": "ワッシャ N952",
+     "quantity": 593,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 5337
+    },
+    {
+     "description": "リベット L742",
+     "quantity": 162,
+     "unit": "個",
+     "unit_price": 14,
+     "tax_rate": 10,
+     "amount": 2268
+    },
+    {
+     "description": "ワッシャ L842",
+     "quantity": 199,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 1791
+    },
+    {
+     "description": "ブッシュ L803",
+     "quantity": 402,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 9246
+    },
+    {
+     "description": "ブッシュ K531",
+     "quantity": 53,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 371
+    },
+    {
+     "description": "ナット K624",
+     "quantity": 266,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 2394
+    },
+    {
+     "description": "リベット M530",
+     "quantity": 848,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 49184
+    },
+    {
+     "description": "リベット M632",
+     "quantity": 184,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 23920
+    },
+    {
+     "description": "ナット L333",
+     "quantity": 495,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 28710
+    },
+    {
+     "description": "ブッシュ K386",
+     "quantity": 222,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 1998
+    },
+    {
+     "description": "ナット K375",
+     "quantity": 426,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 9798
+    },
+    {
+     "description": "ワッシャ K147",
+     "quantity": 185,
+     "unit": "個",
+     "unit_price": 14,
+     "tax_rate": 10,
+     "amount": 2590
+    },
+    {
+     "description": "スペーサ L194",
+     "quantity": 375,
+     "unit": "個",
+     "unit_price": 9,
+     "tax_rate": 10,
+     "amount": 3375
+    },
+    {
+     "description": "リベット M772",
+     "quantity": 755,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 98150
+    },
+    {
+     "description": "ブッシュ L704",
+     "quantity": 40,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 280
+    },
+    {
+     "description": "リベット M817",
+     "quantity": 324,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 2268
+    },
+    {
+     "description": "ナット K593",
+     "quantity": 73,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 9490
+    },
+    {
+     "description": "スペーサ M239",
+     "quantity": 79,
+     "unit": "個",
+     "unit_price": 7,
+     "tax_rate": 10,
+     "amount": 553
+    },
+    {
+     "description": "リベット M854",
+     "quantity": 50,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 6500
+    },
+    {
+     "description": "ワッシャ M460",
+     "quantity": 91,
+     "unit": "個",
+     "unit_price": 130,
+     "tax_rate": 10,
+     "amount": 11830
+    },
+    {
+     "description": "リベット K992",
+     "quantity": 882,
+     "unit": "個",
+     "unit_price": 23,
+     "tax_rate": 10,
+     "amount": 20286
+    },
+    {
+     "description": "ナット N686",
+     "quantity": 19,
+     "unit": "個",
+     "unit_price": 58,
+     "tax_rate": 10,
+     "amount": 1102
+    }
+   ],
+   "subtotal": 794107,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 794107,
+     "tax": 79410
+    }
+   ],
+   "total": 873517,
+   "handwriting": [],
+   "outcome": "registered",
+   "expect": []
+  }
+ ],
+ "27_wrong_total": [
+  {
+   "supplier_name": "みらいITソリューションズ株式会社",
+   "registration_no": "T5050005000505",
+   "invoice_number": "INV-000517",
+   "issue_date": "2026-06-24",
+   "due_date": "2026-07-31",
+   "lines": [
+    {
+     "description": "ドメイン管理料",
+     "quantity": 5,
+     "unit": "件",
+     "unit_price": 3800,
+     "tax_rate": 10,
+     "amount": 19000
+    },
+    {
+     "description": "SSL証明書更新",
+     "quantity": 2,
+     "unit": "件",
+     "unit_price": 24000,
+     "tax_rate": 10,
+     "amount": 48000
+    }
+   ],
+   "subtotal": 67000,
+   "taxes": [
+    {
+     "rate": 10,
+     "taxable": 67000,
+     "tax": 6700
+    }
+   ],
+   "total": 74700,
+   "handwriting": [],
+   "outcome": "review",
+   "expect": [
+    "TOTAL"
+   ]
+  }
+ ]
+}

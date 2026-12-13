@@ -2,14 +2,15 @@
 
 import hashlib
 import logging
+import re
 import threading
 
 from . import config, partners
 from .accounting import AccountingClient, AccountingError, Unreachable, build_payload
 from .checks import Context, run_checks
-from .loader import UnreadableFile, load_pages
+from .loader import SUFFIXES, UnreadableFile, load_pages
 from .models import Finding, Invoice
-from .normalize import to_invoice
+from .normalize import exact_names, squash, to_invoice
 from .readers import ReaderError, choose_reader
 from .store import Store
 
@@ -57,7 +58,7 @@ class Pipeline:
 
     def receive_folder(self, folder):
         for path in sorted(folder.glob("*")):
-            if path.suffix.lower() in {".pdf", ".jpg", ".jpeg", ".png"}:
+            if path.suffix.lower() in SUFFIXES:
                 self.receive(path.name, path.read_bytes())
 
     def start_workers(self):
@@ -95,26 +96,55 @@ class Pipeline:
                         self._register(doc["id"], actor="system", route="auto")
 
     def _read(self, doc):
-        doc_id = doc["id"]
         try:
             pages = load_pages((self.files / doc["sha256"]).read_bytes())
-            for number, page in enumerate(pages, 1):
-                page.image.save(self.images / f"{doc_id}-{number}.jpg", "JPEG", quality=88)
-            thumbnail = pages[0].image.copy()
-            thumbnail.thumbnail((200, 280))
-            thumbnail.save(self.images / f"{doc_id}-thumb.jpg", "JPEG", quality=80)
-            self.store.update(
-                doc_id,
-                pages=len(pages),
-                page_text="\n".join(p.text for p in pages),
-                has_ink=int(any(p.has_ink for p in pages)),
-            )
-            result = self._ask_reader([p.image for p in pages], doc["sha256"])
+            self._keep_pages(doc["id"], pages)
+            # A blank back page has nothing to read, and a model asked about nothing may invent something
+            written = [p for p in pages if p.text.strip()] or pages
+            result = self._ask_reader([p.image for p in written], doc["sha256"])
         except (UnreadableFile, ReaderError) as exc:
             self._read_failed(doc, str(exc))
             return
-        invoice = to_invoice(result.reading)
+        parts = result.parts or [(result.reading, list(range(len(written))))]
+        ids = [doc["id"], *(self._extra_document(doc, n, len(parts)) for n in range(2, len(parts) + 1))]
+        # The first invoice last: should we stop halfway, the file is read again and nothing is lost
+        for number in range(len(parts), 0, -1):
+            doc_id, (reading, indexes) = ids[number - 1], parts[number - 1]
+            if len(parts) > 1:
+                self._keep_pages(doc_id, [written[i] for i in indexes])
+                self.store.log(doc_id, "system", "split", f"{doc['filename']}: {number} / {len(parts)}")
+            self._keep_reading(doc_id, reading, result)
+
+    def _extra_document(self, doc, number, count):
+        key = f"{doc['sha256']}#{number}"
+        doc_id = self.store.add(f"{doc['filename']} ({number}/{count})", key, status="reading")
+        return doc_id or self.store.by_hash(key)["id"]
+
+    def _keep_pages(self, doc_id, pages):
+        for number, page in enumerate(pages, 1):
+            page.image.save(self.images / f"{doc_id}-{number}.jpg", "JPEG", quality=88)
+        thumbnail = pages[0].image.copy()
+        thumbnail.thumbnail((200, 280))
+        thumbnail.save(self.images / f"{doc_id}-thumb.jpg", "JPEG", quality=80)
+        self.store.update(
+            doc_id,
+            pages=len(pages),
+            page_text="\n".join(p.text for p in pages),
+            has_ink=int(any(p.has_ink for p in pages)),
+        )
+
+    def _keep_reading(self, doc_id, reading, result):
+        invoice = to_invoice(reading)
+        page_text = self.store.get(doc_id)["page_text"]
+        if "\t" in page_text:  # text inside a digital PDF is print, whatever the model makes of it
+            invoice.handwriting = [note for note in invoice.handwriting if squash(note) not in squash(page_text)]
+            exact_names(invoice, page_text)
+        if not invoice.registration_no:  # only suppliers print one, so a single number on the pages is theirs
+            cells = re.split(r"[\t\n]", page_text)
+            printed = {n for cell in cells for n in re.findall(r"T\d{13}(?!\d)", squash(cell))}
+            invoice.registration_no = printed.pop() if len(printed) == 1 else ""
         try:
+            self._not_ourselves(invoice, page_text)
             self._match_partner(invoice)
         except AccountingError:
             pass  # check() reports that accounting is down
@@ -147,6 +177,21 @@ class Pipeline:
         )
         self.store.update(doc["id"], status="review", original=None, invoice=Invoice(), findings=[finding])
         self.store.log(doc["id"], "system", "read_failed", reason)
+
+    def _not_ourselves(self, invoice, page_text):
+        """Some layouts make the model take us, the customer, for the supplier. We never bill ourselves."""
+        us = squash(config.OUR_COMPANY)
+        if us not in squash(invoice.supplier_name):
+            return
+        if us in squash(invoice.addressee) or not invoice.addressee:
+            invoice.supplier_name, invoice.addressee = "", invoice.addressee or invoice.supplier_name
+        else:  # the two were swapped
+            invoice.supplier_name, invoice.addressee = invoice.addressee, invoice.supplier_name
+            return
+        # The owner of the registration number, if the second reader also sees that name on the page
+        owner = partners.by_registration_no(invoice.registration_no, self.accounting.partners())
+        if owner and squash(owner["name"]) in squash(page_text):
+            invoice.supplier_name = owner["name"]
 
     def _match_partner(self, invoice):
         master = self.accounting.partners()
