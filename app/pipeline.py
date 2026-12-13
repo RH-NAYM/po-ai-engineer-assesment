@@ -4,6 +4,7 @@ import hashlib
 import logging
 import re
 import threading
+from datetime import datetime, timezone
 
 from . import config, partners
 from .accounting import AccountingClient, AccountingError, Unreachable, build_payload
@@ -12,7 +13,7 @@ from .loader import SUFFIXES, UnreadableFile, load_pages
 from .models import Finding, Invoice
 from .normalize import exact_names, squash, to_invoice
 from .readers import ReaderError, choose_reader
-from .store import Store
+from .store import Store, now
 
 log = logging.getLogger("invoice-intake")
 
@@ -38,7 +39,7 @@ class Pipeline:
         # Checking for duplicates and registering must not interleave between two invoices
         self._register_lock = threading.RLock()
         self._wake = threading.Event()
-        self._decide_in_order()  # readings finished just before the last stop
+        self._decide()  # readings finished just before the last stop
 
     # -- intake -------------------------------------------------------------------------------------------
 
@@ -46,7 +47,7 @@ class Pipeline:
         """Returns (document, is_new)."""
         sha256 = hashlib.sha256(data).hexdigest()
         (self.files / sha256).write_bytes(data)
-        doc_id = self.store.add(filename, sha256)
+        doc_id = self.store.add(filename, sha256, status="queued" if config.AUTO_RUN else "waiting")
         if doc_id is None:
             existing = self.store.by_hash(sha256)
             if existing["filename"] != filename:
@@ -61,8 +62,34 @@ class Pipeline:
             if path.suffix.lower() in SUFFIXES:
                 self.receive(path.name, path.read_bytes())
 
+    def run(self, doc_id, actor):
+        """Process one invoice now, for the first time or again."""
+        with self._register_lock:
+            doc = self.store.get(doc_id)
+            if doc is None:
+                raise KeyError(doc_id)
+            if doc["status"] in ("queued", "reading", "read"):
+                raise NotAllowed("This invoice is already running.", "この請求書はすでに処理中です。")
+            # A registered invoice is only compared, never booked twice. One a person had to decide on, or rejected,
+            # goes back to a person even if it looks clean this time.
+            again = ""
+            if doc["status"] == "registered":
+                again = "registered"
+            elif doc["status"] == "rejected" or {f.code for f in doc["findings"]} - {"READ_FAILED", "UNREACHABLE"}:
+                again = "person"
+            if not self.store.request_run(doc_id, again, config.MAX_RUNNING):
+                n = config.MAX_RUNNING
+                raise NotAllowed(
+                    f"{n} invoices are already running, which is the most at one time. "
+                    "This one was not started. Run it when one of them has finished.",
+                    f"同時に処理できるのは{n}件までです。この請求書は開始していません。"
+                    "処理中の請求書が終わってから、もう一度実行してください。",
+                )
+            self.store.log(doc_id, actor, "run" if doc["status"] == "waiting" else "run_again")
+        self._wake.set()
+
     def start_workers(self):
-        for _ in range(config.READ_WORKERS):
+        for _ in range(config.MAX_RUNNING):
             threading.Thread(target=self._work, daemon=True).start()
 
     def _work(self):
@@ -80,32 +107,48 @@ class Pipeline:
         except Exception as exc:  # one bad file must never stop the queue
             log.exception("document %s failed", doc["id"])
             self._read_failed(doc, f"Unexpected error: {type(exc).__name__}")
-        self._decide_in_order()
+        self._decide()
         return True
 
-    def _decide_in_order(self):
-        """Reading runs in parallel, deciding does not: an invoice waits until all earlier ones are read. Otherwise
-        a quick scan could be registered before the slower original, and the original be called the duplicate."""
+    def _decide(self):
+        """Reading runs in parallel, deciding one at a time. When invoices start by themselves, each also waits until all
+        earlier ones are read. Otherwise a quick scan could be registered before the slower original, and the original
+        be called the duplicate. When a person presses Run they want that result, so there it does not wait; whichever
+        copy comes second is held either way."""
         with self._register_lock:
             for doc in self.store.all():
-                if doc["status"] in ("queued", "reading"):
+                if doc["status"] in ("queued", "reading") and config.AUTO_RUN:
                     return
                 if doc["status"] == "read":
-                    findings = self.check(doc["id"])
-                    if not findings and config.AUTO_REGISTER:
+                    self._finish(doc["id"])
+                    alone = config.AUTO_REGISTER and doc["again"] != "person"
+                    if not self.check(doc["id"], clean_status="read" if alone else "review") and alone:
                         self._register(doc["id"], actor="system", route="auto")
 
+    def _finish(self, doc_id):
+        started = datetime.fromisoformat(self.store.get(doc_id)["started"] or now())
+        self.store.update(doc_id, took=round((datetime.now(timezone.utc) - started).total_seconds(), 1))
+
     def _read(self, doc):
+        file_hash = doc["sha256"].split("#")[0]
+        # Running one of several invoices in a file again must leave the others alone
+        one_of_several = doc["invoice"] is not None and self.store.by_hash(f"{file_hash}#2") is not None
         try:
-            pages = load_pages((self.files / doc["sha256"]).read_bytes())
-            self._keep_pages(doc["id"], pages)
+            pages = load_pages((self.files / file_hash).read_bytes())
+            if not one_of_several:
+                self._keep_pages(doc["id"], pages)
             # A blank back page has nothing to read, and a model asked about nothing may invent something
             written = [p for p in pages if p.text.strip()] or pages
-            result = self._ask_reader([p.image for p in written], doc["sha256"])
+            result = self._ask_reader([p.image for p in written], file_hash)
         except (UnreadableFile, ReaderError) as exc:
             self._read_failed(doc, str(exc))
             return
         parts = result.parts or [(result.reading, list(range(len(written))))]
+        if one_of_several:
+            number = int((doc["sha256"].split("#") + ["1"])[1])
+            same = [r for r, _ in parts if squash(r.invoice_number) == squash(doc["invoice"].invoice_number)]
+            self._keep_reading(doc["id"], same[0] if same else parts[min(number, len(parts)) - 1][0], result)
+            return
         ids = [doc["id"], *(self._extra_document(doc, n, len(parts)) for n in range(2, len(parts) + 1))]
         # The first invoice last: should we stop halfway, the file is read again and nothing is lost
         for number in range(len(parts), 0, -1):
@@ -149,6 +192,13 @@ class Pipeline:
         except AccountingError:
             pass  # check() reports that accounting is down
         self.store.log(doc_id, "AI", "read", f"{result.reader}, {result.seconds:.0f} s")
+        doc = self.store.get(doc_id)
+        if doc["again"] == "registered":
+            self._compare(doc, invoice)
+            return
+        if not doc["started"]:  # a further invoice from the same file started with the first
+            parent = self.store.by_hash(doc["sha256"].split("#")[0])
+            self.store.update(doc_id, started=parent["started"])
         self.store.update(
             doc_id,
             status="read",
@@ -159,6 +209,14 @@ class Pipeline:
             original=invoice,
             invoice=invoice,
         )
+
+    def _compare(self, doc, invoice):
+        """A registered invoice read again: say whether the AI still reads the same, and change nothing."""
+        first = doc["original"]
+        changes = _changes(first, invoice.model_copy(update={"partner_code": first.partner_code})) if first else []
+        self._finish(doc["id"])
+        self.store.update(doc["id"], status="registered", rerun={"same": not changes, "failed": False})
+        self.store.log(doc["id"], "system", "differs" if changes else "same_again", "; ".join(changes))
 
     def _ask_reader(self, images, sha256):
         try:
@@ -175,6 +233,11 @@ class Pipeline:
             message=f"This file could not be read ({reason}). Type in the details, or reject it.",
             message_ja=f"このファイルを読み取れませんでした（{reason}）。内容を入力するか、却下してください。",
         )
+        self._finish(doc["id"])
+        if doc["again"] == "registered":
+            self.store.update(doc["id"], status="registered", rerun={"same": False, "failed": True})
+            self.store.log(doc["id"], "system", "read_failed", reason)
+            return
         self.store.update(doc["id"], status="review", original=None, invoice=Invoice(), findings=[finding])
         self.store.log(doc["id"], "system", "read_failed", reason)
 
@@ -202,7 +265,7 @@ class Pipeline:
 
     # -- checks and registration --------------------------------------------------------------------------
 
-    def check(self, doc_id):
+    def check(self, doc_id, clean_status="review"):
         doc = self.store.get(doc_id)
         try:
             context = Context(
@@ -221,7 +284,7 @@ class Pipeline:
             findings = run_checks(doc["invoice"], context)
         except AccountingError as exc:
             findings = [_api_finding(exc)]
-        self.store.update(doc_id, status="review", findings=findings)
+        self.store.update(doc_id, status="review" if findings else clean_status, findings=findings)
         return findings
 
     def _register(self, doc_id, actor, route):

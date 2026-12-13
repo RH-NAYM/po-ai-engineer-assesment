@@ -1,12 +1,12 @@
 # Demo script (under 3 minutes)
 
-Before recording: run `./run.sh --fresh` and wait until the headline says "5 invoices need your decision" (about
-4 minutes with the local model). Have `samples/new_invoice.pdf` and `samples/formats/12_two_invoices.pdf` ready to drag.
+Before recording: run `./run.sh --fresh`, press the play button on every invoice except 11 and 12, three at a time, and
+wait until the headline says "5 invoices need your decision" (about 4 minutes with the local model). Have `samples/new_invoice.pdf` and `samples/formats/12_two_invoices.pdf` ready to drag.
 
 | Time | Show | Say |
 |---|---|---|
-| 0:00 | The first page | "The client wants less typing and no double payments. So this sorts invoices: clean ones register themselves, doubtful ones come to a person with the reason. Of 12 samples, 7 went through and 5 are waiting." |
-| 0:20 | Drag both files onto the page | "Anyone can add an invoice, in any layout. There are no templates, and one of these files holds two invoices. A model on this laptop reads them, so nothing leaves the building." |
+| 0:00 | The first page | "The client wants less typing and no double payments. So this sorts invoices: clean ones register themselves, doubtful ones come to a person with the reason. Of 12 samples, 7 go through and 5 need a person." |
+| 0:20 | Drag both files onto the page. Press play on both, then on 12 and 11. The last one shows the warning | "Anyone can add an invoice, in any layout. One of these files holds two invoices. Press play and a model on this laptop reads it, so nothing leaves the building. Three run at a time; a fourth has to wait." |
 | 0:35 | Open ¥118,936 (handwriting) | "Someone wrote: changed to 3/15. The AI misread it. Every model I tried did. So the AI never decides this." Change the due date to 2026-03-15, press *Check changes*, tick the point, press *Register in accounting*. |
 | 1:10 | Open *History* | "The change, who confirmed it, and the accounting number are all recorded." |
 | 1:20 | *All invoices*: the new files | "Meanwhile they passed every check and registered themselves. The file with two invoices became two entries." |
@@ -26,4 +26,5 @@ Before recording: run `./run.sh --fresh` and wait until the headline says "5 inv
 | `5-total-off-by-one-yen.png` | A supplier's total that does not add up |
 | `6-unknown-supplier.png` | A supplier missing from the master |
 | `7-duplicate-japanese.png` | A scan of an invoice already registered, in Japanese |
-| `8-upload.png` | Four files added by hand: a new invoice, a rescan, a broken file, and one received before |
+| `8-upload.png` | Four files added by hand: a new invoice, a rescan, a broken file, and one added before |
+| `9-run-limit.png` | Three invoices running, and the warning when a fourth is started |

@@ -20,6 +20,7 @@ The samples support this. Reading all 12 correctly would still leave five that s
 | What you wanted to ask | The assumption you made | Why |
 |---|---|---|
 | May an invoice be registered with nobody looking at it? | Yes, if every check passes. One setting (`AUTO_REGISTER=false`) makes a person approve all of them. | Overtime is the main complaint, and approving everything keeps much of it. Registration is not payment, so a mistake can still be caught before money moves. |
+| Who starts the reading? | A person presses Run on an invoice, at most three at a time. `AUTO_RUN=true` makes new invoices start by themselves. | For a first trial staff should see what the AI does and when. One click is far less than typing, and the setting removes even that once they trust it. |
 | When someone writes "changed to 3/15" on an invoice, who wrote it, and does it count? | It never counts automatically. The printed date is filled in, and a person decides. | Nobody can tell from the paper whether the supplier agreed. It moves a payment date, and no model I tested read the note correctly. |
 | What do you do when the supplier's total is wrong by ¥1? | Hold it. A person agrees the amount with the supplier, then corrects it. | Accounting only accepts the recalculated total. Changing it silently would leave the books different from the paper. |
 | How are new suppliers added to the master, and by whom? | Accounting adds them in their own system. We hold the invoice and offer "Check again". | The API cannot add a supplier, and adding one is an approval step that guards against fake invoices. |
@@ -92,7 +93,7 @@ The last row is the honest one. I then fixed two causes of those three holds, so
 - **OCR alone.** It finds the characters but not their meaning, so every supplier layout would need its own rules. It is ideal as the second reader.
 - **Asking the AI how confident it is.** Models sound sure when wrong. I compare with independent evidence instead.
 - **An agent that decides its own steps.** The steps are fixed and need to be auditable. A plain sequence is easier to test and explain.
-- **A separate database and job queue.** SQLite and three workers inside one program handle this volume. Invoices are read side by side but decided in the order they arrived, so the first copy is registered and the second is held, never the other way round.
+- **A separate database and job queue.** SQLite and three workers inside one program handle this volume. Counting what is running and starting one more is a single step in the database, so two people pressing Run together cannot get past three. Whichever copy of an invoice comes second is held.
 
 Other choices: Python with FastAPI, and React for the screen. The built screen is committed, so reviewers do not need Node.
 
@@ -155,7 +156,7 @@ Other constraints:
 - **Whole numbers only.** A quantity such as 1.5 hours is sent as `null` and kept in the description, not rounded.
 - **No answer from the API.** The invoice may or may not have been stored. I look for it before reporting a failure, so a retry cannot create a second one.
 - **Every registration is read back** and compared with what was sent.
-
+- **Running a registered invoice again never books it again.** The new reading is only compared with the first one.
 - **The mock forgets everything when it stops.** Our own records are kept, so after a restart the registered invoices are sent again. If records go missing at any other time, the screen warns and a person decides.
 
 ## 7. Cost, limits, and risk in production
@@ -164,7 +165,7 @@ Assumptions: $1 = ¥150, staff time ¥2,000 an hour, 5 minutes to type an invoic
 
 - **Cost per invoice** (and what makes it up): about ¥24, nearly all of it people. If 30% are held, that is 0.3 × 2 minutes = ¥20. A ¥150,000 computer with a graphics card over three years adds about ¥4. Electricity is well under ¥1. With Gemini 3.8 Flash instead of the computer, the AI part is about ¥1.50 (1,584 tokens in, 1,058 out, at January 2027 prices).
 - **Monthly cost at 1,000 invoices per month**: about ¥24,000 (10 hours of review plus the computer), compared with about ¥167,000 for typing them all (83 hours). In the samples 42% were held, but they look chosen to include hard cases; at 42% the total is about ¥32,000. The real rate is the first number to measure in a trial.
-- **Processing time per invoice**: 10 to 20 seconds for one page, 49 for two pages with 26 rows, 109 for three pages with 66 rows. On average 17 seconds, so 1,000 invoices take about 5 hours on one machine. The 12 samples take just under 4 minutes from start to finish.
+- **Processing time per invoice**: 10 to 20 seconds for one page, 49 for two pages with 26 rows, 109 for three pages with 66 rows. On average 17 seconds, so 1,000 invoices take about 5 hours on one machine. The 12 samples take about 4 minutes from start to finish. With three running together each one shows a longer time, often 30 to 60 seconds, because they share one graphics card.
 - **Where this breaks first**:
   1. *Too many holds.* Red company seals are common on real Japanese invoices, and the pen check would treat them as handwriting. These samples have none. I would teach it to recognise seals before going live.
   2. *Black pen.* The colour check cannot see it, so only the AI would notice such a note.

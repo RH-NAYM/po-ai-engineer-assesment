@@ -32,6 +32,7 @@ def main():
     truth = json.loads((Path(__file__).parent / f"{name}.json").read_text(encoding="utf-8"))
     server = ThreadingHTTPServer(("127.0.0.1", 0), accounting_api.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    config.AUTO_RUN = True
     accounting = AccountingClient(url=f"http://127.0.0.1:{server.server_port}")
     fields = wrong = wrong_registered = right_outcome = invoices = 0
     with tempfile.TemporaryDirectory() as folder:

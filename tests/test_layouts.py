@@ -185,3 +185,21 @@ def test_a_misread_name_is_taken_from_the_exact_text_but_never_another_product()
     assert invoice.lines[0].description == "ワッシュ L923"  # another number, so another product: a person decides
     exact_names(invoice, "1\tワッシャ L923\t2\t個\t500\t1,000")
     assert invoice.lines[0].description == "ワッシャ L923"
+
+
+def test_running_one_of_two_invoices_again_leaves_the_other_alone(tmp_path, accounting):
+    class TwoInvoices:
+        name = "test"
+
+        def read(self, images, sha256=None):
+            parts = group_pages([page(number=f"YM-2026-052{n}") for n in range(len(images))])
+            return ReadResult(parts[0][0], self.name, 1, parts=parts)
+
+    pipeline = Pipeline(data_dir=tmp_path, accounting=accounting, reader=TwoInvoices())
+    pipeline.receive("two.pdf", (FORMATS / "12_two_invoices.pdf").read_bytes())
+    pipeline.process_next()
+    other = pipeline.store.get(1)
+    pipeline.run(2, "reviewer")
+    pipeline.process_next()
+    assert pipeline.store.get(2)["invoice"].invoice_number == "YM-2026-0521"
+    assert pipeline.store.get(1)["updated"] == other["updated"] and len(pipeline.store.all()) == 2

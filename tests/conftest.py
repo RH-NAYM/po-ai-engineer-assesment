@@ -8,11 +8,13 @@ import pytest
 
 import accounting_api
 import app.pipeline
+from app import config
 from app.accounting import AccountingClient
 from app.models import Invoice, Reading
 from app.pipeline import Pipeline
 from app.readers.recorded import RecordedReader
 
+config.AUTO_RUN = True  # most tests are about what happens after Run; test_run.py covers the button
 ROOT = Path(__file__).resolve().parent.parent
 app.pipeline.load_pages = functools.lru_cache(app.pipeline.load_pages)  # run OCR once per sample, not per test
 

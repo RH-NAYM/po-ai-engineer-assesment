@@ -58,12 +58,16 @@ def create_app(pipeline=None):
 
     @app.get("/api/invoices")
     def list_invoices():
-        keys = ("id", "filename", "status", "route", "accounting_id", "findings", "seconds", "reader", "pages", "created")
+        keys = ("id", "filename", "status", "route", "accounting_id", "findings", "reader", "pages", "created",
+                "started", "rerun")
         rows = []
         for doc in pipe().store.all():
             invoice = doc["invoice"] or Invoice()
             rows.append(
                 {k: doc[k] for k in keys}
+                | {"took": doc["took"] if doc["took"] is not None else doc["seconds"] or None}
+                # Running again replaces the reading, so the screen asks first when a person has typed into it
+                | {"edited": doc["status"] == "review" and invoice != (doc["original"] or Invoice())}
                 | {k: getattr(invoice, k) for k in ("supplier_name", "invoice_number", "issue_date", "due_date", "total")}
             )
         return rows
@@ -77,6 +81,7 @@ def create_app(pipeline=None):
         return {
             "reader": pipe().reader.name,
             "auto_register": config.AUTO_REGISTER,
+            "max_running": config.MAX_RUNNING,
             "accounting_up": up,
             "missing_in_accounting": missing,
             "partners": [{"code": p["partner_code"], "name": p["name"]} for p in partners],
@@ -108,6 +113,10 @@ def create_app(pipeline=None):
     @app.put("/api/invoices/{doc_id}")
     def correct(doc_id: int, invoice: Invoice):
         return act(pipe().correct, doc_id, invoice)
+
+    @app.post("/api/invoices/{doc_id}/run")
+    def run(doc_id: int):
+        return act(pipe().run, doc_id)
 
     @app.post("/api/invoices/{doc_id}/recheck")
     def recheck(doc_id: int):

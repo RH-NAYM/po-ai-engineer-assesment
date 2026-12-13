@@ -3,11 +3,11 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api, AppError, type Doc, type Finding, type Invoice, type Line, type Row, type System } from "./api";
 import { open } from "./App";
 import { useI18n, yen } from "./i18n";
-import { heldOf, isWorking, Stamp } from "./ui";
+import { heldOf, isWorking, Stamp, Took } from "./ui";
 
-type Props = { id: number; rows: Row[]; partners: System["partners"]; onChanged: () => void };
+type Props = { id: number; rows: Row[]; partners: System["partners"]; onChanged: () => void; onRun: (row: Row) => void };
 
-export function Review({ id, rows, partners, onChanged }: Props) {
+export function Review({ id, rows, partners, onChanged, onRun }: Props) {
   const { lang, t } = useI18n();
   const [doc, setDoc] = useState<Doc | null>(null);
   const [draft, setDraft] = useState<Invoice | null>(null);
@@ -24,7 +24,8 @@ export function Review({ id, rows, partners, onChanged }: Props) {
   }, []);
 
   // Load once, and again only when an invoice that was being read becomes ready. Never over someone's typing.
-  const working = isWorking(rows.find((r) => r.id === id)?.status ?? "review");
+  const row = rows.find((r) => r.id === id);
+  const working = isWorking(row?.status ?? "review");
   useEffect(() => {
     let live = true;
     api.get(id).then((d) => live && show(d), (e: AppError) => live && setError(e));
@@ -50,7 +51,8 @@ export function Review({ id, rows, partners, onChanged }: Props) {
   const held = heldOf(rows);
   const place = held.findIndex((r) => r.id === id);
   const following = held.find((r) => r.id !== id);
-  const ready = draft !== null && !isWorking(doc.status);
+  const waiting = row?.status === "waiting";
+  const ready = draft !== null && !working && !isWorking(doc.status);
   const editable = doc.status === "review";
   const changed = JSON.stringify(draft) !== JSON.stringify(doc.invoice);
   const say = (f: Finding) => (lang === "ja" ? f.message_ja : f.message);
@@ -79,7 +81,8 @@ export function Review({ id, rows, partners, onChanged }: Props) {
       <section className="viewer">
         <div className="viewtools">
           <span>{doc.filename}</span>
-          <button className="text" onClick={() => setZoom(!zoom)}>{zoom ? t.zoomOut : t.zoomIn}</button>
+          {row && !waiting && <Took row={row} />}
+          {doc.pages > 0 && <button className="text" onClick={() => setZoom(!zoom)}>{zoom ? t.zoomOut : t.zoomIn}</button>}
         </div>
         <div className={`pages${zoom ? " large" : ""}`} tabIndex={0} aria-label={doc.filename}>
           {Array.from({ length: doc.pages }, (_, i) => (
@@ -90,7 +93,13 @@ export function Review({ id, rows, partners, onChanged }: Props) {
       </section>
 
       <section className="panel">
-        {!ready ? <p className="nothing">{t.beingRead}</p> : (
+        {!ready ? (
+          <div className="nothing">
+            <p>{waiting ? t.notRunYet : t.beingRead}</p>
+            {row && waiting && <button className="primary" onClick={() => onRun(row)}>{t.run}</button>}
+            {row && working && <Took row={row} />}
+          </div>
+        ) : (
           <>
             <div className="heading">
               <div>

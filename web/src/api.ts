@@ -1,4 +1,4 @@
-export type Status = "queued" | "reading" | "read" | "review" | "registered" | "rejected";
+export type Status = "waiting" | "queued" | "reading" | "read" | "review" | "registered" | "rejected";
 export type Finding = { code: string; level: "block" | "review"; field: string; message: string; message_ja: string };
 export type Line = {
   description: string;
@@ -37,6 +37,13 @@ export type Row = {
   due_date: string | null;
   total: number | null;
   pages: number;
+  created: string;
+  started: string;
+  /** Seconds from start to result */
+  took: number | null;
+  /** What running a registered invoice again found */
+  rerun: { same: boolean; failed: boolean } | null;
+  edited: boolean;
 };
 export type Doc = {
   id: number;
@@ -55,6 +62,7 @@ export type Doc = {
 export type System = {
   reader: string;
   auto_register: boolean;
+  max_running: number;
   accounting_up: boolean;
   missing_in_accounting: number[];
   partners: { code: string; name: string }[];
@@ -94,6 +102,7 @@ export const api = {
   system: () => call<System>("/status"),
   get: (id: number) => call<Doc>(`/invoices/${id}`),
   correct: (id: number, invoice: Invoice) => call<Doc>(`/invoices/${id}`, send("PUT", invoice)),
+  run: (id: number) => call<Doc>(`/invoices/${id}/run`, send("POST")),
   recheck: (id: number) => call<Doc>(`/invoices/${id}/recheck`, send("POST")),
   approve: (id: number, confirmed: string[]) => call<Doc>(`/invoices/${id}/approve`, send("POST", { confirmed })),
   reject: (id: number, reason: string) => call<Doc>(`/invoices/${id}/reject`, send("POST", { reason })),

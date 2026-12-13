@@ -18,8 +18,11 @@ OLLAMA_TIMEOUT_S = int(_env("OLLAMA_TIMEOUT_S", "300"))
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
 GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-3.8-flash")
 
-# Invoices read at the same time. The graphics card is the limit for a local model: 3 measured about 20% faster than 1.
-READ_WORKERS = int(_env("READ_WORKERS", "3"))
+# Invoices processed at the same time, 3 at most. The graphics card is the limit for a local model: 3 measured about 20%
+# faster than 1, and more only fills the memory.
+MAX_RUNNING = max(1, min(3, int(_env("MAX_RUNNING", "3"))))
+# false = an invoice waits until a person presses Run. true = every new invoice starts by itself.
+AUTO_RUN = _env("AUTO_RUN", "false").lower() == "true"
 # Set by run.sh when it has just started the mock API, which begins empty
 ACCOUNTING_WAS_RESET = _env("ACCOUNTING_WAS_RESET", "") == "1"
 

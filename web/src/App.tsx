@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { api, AppError, type Row, type System } from "./api";
 import { Home } from "./Home";
@@ -19,6 +20,7 @@ export function App() {
   const [current, setCurrent] = useState(route);
   const [error, setError] = useState<AppError | null>(null);
   const [uploads, setUploads] = useState<Upload[]>([]);
+  const [notice, setNotice] = useState<AppError | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -38,6 +40,24 @@ export function App() {
     window.addEventListener("hashchange", follow);
     return () => { clearInterval(timer); window.removeEventListener("hashchange", follow); };
   }, [refresh]);
+
+  // A warning stays long enough to read, and a new one starts the clock again
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 9000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  async function run(row: Row) {
+    if (row.edited && !window.confirm(t.loseChanges)) return;
+    try {
+      await api.run(row.id);
+      setNotice(null);
+    } catch (e) {
+      setNotice(e as AppError);
+    }
+    await refresh();
+  }
 
   async function upload(files: File[]) {
     const batch = files.map((file) => ({ file, key: ++uploadKey }));
@@ -76,8 +96,14 @@ export function App() {
         </p>
       )}
       {rows && (current === null
-        ? <Home rows={rows} uploads={uploads} onUpload={upload} />
-        : <Review key={current} id={current} rows={rows} partners={system?.partners ?? []} onChanged={refresh} />)}
+        ? <Home rows={rows} uploads={uploads} limit={system?.max_running ?? 3} onUpload={upload} onRun={run} onClear={() => setUploads([])} />
+        : <Review key={current} id={current} rows={rows} partners={system?.partners ?? []} onChanged={refresh} onRun={run} />)}
+      {notice && (
+        <div className="notice" role="alert">
+          <p>{notice[lang]}</p>
+          <button className="icon" aria-label={t.close} onClick={() => setNotice(null)}><X size={18} /></button>
+        </div>
+      )}
     </>
   );
 }

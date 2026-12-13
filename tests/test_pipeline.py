@@ -149,10 +149,10 @@ def test_original_wins_even_when_its_scan_is_read_first(pipeline):
     first, second = pipeline.store.claim_next(), pipeline.store.claim_next()
     assert (first["id"], second["id"], pipeline.store.claim_next()) == (original["id"], scan["id"], None)
     pipeline._read(second)
-    pipeline._decide_in_order()
+    pipeline._decide()
     assert pipeline.store.get(scan["id"])["status"] == "read"
     pipeline._read(first)
-    pipeline._decide_in_order()
+    pipeline._decide()
     assert pipeline.store.get(original["id"])["status"] == "registered"
     assert codes(pipeline.store.get(scan["id"])) == {"DUPLICATE"}
 

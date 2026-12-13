@@ -15,7 +15,11 @@ The reasoning behind it is in [SUBMISSION.md](SUBMISSION.md).
 
 Then open <http://localhost:8000>. You need Python 3.10 or newer on Linux or macOS. The first start installs the Python
 packages into `.venv`. The script starts the accounting API on port 8080 (or uses yours if it is already running),
-then reads everything in `invoices/`, several at once (about 4 minutes for the 12 samples with the local model).
+then lists everything in `invoices/`. **Press the play button beside an invoice to process it.** The row counts the seconds
+and then shows the result.
+
+**Three at a time.** A fourth is refused with a message and stays ready to run; the server enforces this, not only the screen.
+Set `AUTO_RUN=true` in `.env` to have every new invoice start by itself instead, still three at a time.
 
 | You have | What happens |
 |---|---|
@@ -27,7 +31,10 @@ Results are kept in `data/`, so the next start reads only new files. The mock AP
 the registered ones are sent to it again. `./run.sh --fresh` deletes everything and starts over.
 
 **Add your own invoices** by dropping files on the first page. `samples/new_invoice.pdf` is one the system has not seen:
-it should register by itself. Adding the same file twice is noticed.
+it should register by itself. 
+**Running or adding an invoice again** is always safe. A file that was added before keeps its one entry, and the screen says
+when it was added. Running a *registered* invoice again only compares the new reading with the first; nothing is booked twice.
+One that a person had to decide on, or rejected, goes back to a person, never straight to accounting.
 
 **Any layout, no templates.** A new supplier needs no setup here; it only has to be in the accounting system. PDF, JPG, PNG,
 TIFF, WebP, HEIC and Excel (.xlsx) work, also sideways scans, long invoices, and files holding several invoices.
@@ -38,7 +45,7 @@ gets the page beside a form with the reason, so an invoice is never lost.
 
 ## What you should see
 
-Seven invoices register by themselves and five wait for a person: 04 and 08 (handwriting), 07 (duplicate of 01),
+After running all 12, seven are registered and five wait for a person: 04 and 08 (handwriting), 07 (duplicate of 01),
 09 (total is ¥1 off), 10 (supplier is not in the master).
 
 ## How it works
