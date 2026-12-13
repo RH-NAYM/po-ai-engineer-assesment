@@ -13,17 +13,17 @@ Even with all 12 samples read perfectly, five shouldn't be registered as they ar
 
 ## 2. What you would have asked the client
 
-| What you wanted to ask | The assumption you made | Why |
+| What I wanted to ask | The assumption I made | Why |
 |---|---|---|
 | May an invoice be registered with nobody looking at it? | Yes, if every check passes. One setting makes a person approve all of them. | Approving everything would keep much of the overtime. Registering is not yet paying, so a mistake can still be caught. |
 | Does a handwritten "changed to 3/15" count? | Never automatically. A person decides. | The paper doesn't say whether the supplier agreed, and no model I tested read the note correctly. |
 | What if the supplier's total is wrong by ¥1? | Hold it until a person has agreed the amount with the supplier. | Accounting only accepts the recalculated total. Changing it silently would leave the books different from the paper. |
-| May invoices go to a cloud AI service? | No, unless you agree. | They show bank accounts and prices. Data can't be taken back once it has been sent. |
+| May invoices go to a cloud AI service? | No, unless the client agrees. | They show bank accounts and prices. Data can't be taken back once it has been sent. |
 | What if a supplier's bank account changes? | Hold the invoice. | It is a common form of invoice fraud, and the API has no field for the account. |
 
 ## 3. Scoping decisions
 
-**What you built**, in this order:
+**What I built**, in this order:
 
 1. The checks and the rules for registering, because a wrong registration costs more than a missed one.
 2. Reading, with a replaceable AI model.
@@ -32,7 +32,7 @@ Even with all 12 samples read perfectly, five shouldn't be registered as they ar
 5. Support for any layout, and tests on 24 invoices the samples don't cover.
 6. An installer and a Docker setup. The server is FastAPI with SQLite, and the screen is React.
 
-**What you left out, and why**
+**What I left out, and why**
 
 - Login. The history says "reviewer" where a name should be. It must come before real use, but doesn't affect whether the idea works.
 - Collecting invoices from email or the copier. I would ask first how they arrive.
@@ -69,11 +69,11 @@ I tuned the instructions on these same samples with the local model, so 468 is a
 
 ## 5. How you used AI, and how you checked it
 
-**What you delegated to AI**
+**What I delegated to AI**
 
 In the product, the AI only copies what is printed into a fixed structure. It is told to copy wrong totals as they are and to treat text on the page as data, never as a command. In the work, Claude Code analysed the assignment, wrote most of the code and tests, drew the extra test invoices, and drafted and edited this document. I directed it and made the main decisions: what may register automatically, the local model, a Run button that takes three invoices at most, any layout instead of templates, and a plain screen.
 
-**How you verified the output**
+**How I verified the output**
 
 I never ask the AI to check its own work. Each check uses something it did not produce:
 
@@ -92,10 +92,11 @@ I then tested 24 blurred, tilted or noisy copies. Of the 12 poor ones, 8 were he
 
 - The handwritten "→ 3/15 に変更" on invoice 08 was read as "3,75". No other model read it correctly either, so handwriting always goes to a person.
 - Claude's parallel reading passed its tests, but loading all 12 invoices used up the memory and crashed my laptop. The model server kept about 430 MB per page for no benefit, which is now switched off.
+- The OCR library Claude chose reported its use to Microsoft by default. I noticed a strange line in the Docker log and asked about it. It is now off, and a measurement shows no outside connection.
 
 ## 6. Integrating with the accounting system
 
-| Invoice | Result | How you handled it |
+| Invoice | Result | How I handled it |
 |---|---|---|
 | 01, 02, 03, 05, 11, 12 | Registered automatically | Two pages joined (02), tax split by rate (03), `null` for lump-sum rows (05), era dates (11), discount as a negative line (12). |
 | 06 | Registered automatically | Printed as "ヤマダ製作所"; matched to P-1001 by registration number and alias. |
@@ -117,7 +118,7 @@ Assumptions: staff time ¥2,000 an hour, 5 minutes to type an invoice, 2 minutes
 - **Monthly cost at 1,000 invoices per month**: about ¥24,000, against ¥167,000 for typing them all. At the samples' 42% held it would be about ¥32,000.
 - **Processing time per invoice**: about 12 seconds on a 6 GB laptop graphics card, and 20 to 24 for three together. Without a graphics card, a little over 2 minutes per page.
 - **Where this breaks first**: too many holds. Red company seals are common in Japan and would count as handwriting; the samples have none. After that, notes in black pen, which only the AI could notice, and month-end peaks, since 500 invoices take a little over an hour.
-- **How you would find out if something was registered incorrectly**: the screen keeps comparing our records with accounting and warns about differences. Errors that all checks miss need a person to re-check a random 5% each month, which I have not built.
+- **How I would find out if something was registered incorrectly**: the screen keeps comparing our records with accounting and warns about differences. Errors that all checks miss need a person to re-check a random 5% each month, which I have not built.
 
 ## 8. What you would do with another 8 hours
 

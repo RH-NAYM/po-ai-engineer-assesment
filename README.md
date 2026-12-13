@@ -71,7 +71,8 @@ On Linux, Docker can use an NVIDIA card only with the NVIDIA Container Toolkit. 
 install it (Ubuntu, Debian and Arch). It asks for your password and restarts Docker once. If you say no, or it doesn't work,
 the processor is used. `./docker-start.sh cpu` skips the card altogether. At the end the script prints what the AI runs on.
 
-The first full start downloads about 7 GB. After that it starts in seconds. Give Docker at least 8 GB of memory for the AI
+The first full start downloads about 7 GB. After that it starts in seconds, but the first invoices take up to a minute longer
+while the model loads. Give Docker at least 8 GB of memory for the AI
 (in Docker Desktop: Settings, Resources).
 
 *Quick* skips the AI. The 12 samples use answers that the same model gave earlier, saved without changes. The checks, the
@@ -107,7 +108,7 @@ Bank accounts are left out of the log.
 |---|---|
 | Installer | *Minimal* on a bare Ubuntu 24.04. Python on a bare Arch. *Full* on a laptop that already had Ollama and the model, so installing those two, and Docker, is untested. Not on a Mac |
 | Docker on Linux, processor only | Yes, with the real model |
-| Docker on Linux, NVIDIA card | All 12 samples, with the card passed to the container by hand. Separately, the automatic setup on Ubuntu 24.04: after it, Docker and `docker-compose.gpu.yml` could use the card. The setup on Arch is untested |
+| Docker on Linux, NVIDIA card | Yes, all 12 samples on an RTX 4050 laptop card, after the automatic setup on Ubuntu. The setup on Arch is untested |
 | Docker on Windows | Only the script, in PowerShell with a stand-in for Docker. Not on a real Windows computer |
 | Docker on a Mac | No |
 
@@ -128,6 +129,9 @@ seen; it should register by itself. There are 23 more in `samples/formats/` and 
 **New suppliers** need no setup here. They only have to exist in the accounting system.
 
 **If something can't be read**, the page opens next to an empty form with the reason, so no invoice gets lost.
+
+**Privacy.** With the local model, invoices are read on this computer. The OCR library (ONNX Runtime) reports its use to Microsoft by
+default; the app turns that off.
 
 **Running or adding an invoice twice** is safe. The same file keeps its one entry. Running a registered invoice again only
 compares the two readings and never books it twice. An invoice that a person had to decide on, or rejected, goes back to a
