@@ -1,3 +1,7 @@
+import os
+import subprocess
+import sys
+import tempfile
 import io
 
 import pymupdf
@@ -36,3 +40,17 @@ def test_phone_photo_is_turned_upright():
     data = io.BytesIO()
     photo.save(data, "JPEG", exif=exif)
     assert load_pages(data.getvalue())[0].image.size == (200, 400)
+
+
+def test_ocr_reports_nothing_to_microsoft():
+    """Its library sends usage events unless told not to. Runs apart, because the library decides once, when it loads."""
+    code = (
+        "from app.loader import ocr; from PIL import Image; import os, pathlib;"
+        "ocr(Image.new('RGB', (200, 80), 'white'));"
+        "print(os.environ['ORT_DISABLE_TELEMETRY'], list(pathlib.Path(os.environ['XDG_CACHE_HOME']).rglob('deviceid')))"
+    )
+    with tempfile.TemporaryDirectory() as cache:
+        done = subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True, env={**os.environ, "XDG_CACHE_HOME": cache}
+        )
+    assert done.stdout.strip() == "1 []", done.stderr

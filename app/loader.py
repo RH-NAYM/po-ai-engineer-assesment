@@ -2,6 +2,7 @@
 
 import html
 import io
+import os
 import threading
 import zipfile
 from dataclasses import dataclass
@@ -46,6 +47,8 @@ def _run_ocr(image, find_lines=True):
     global _ocr
     with _ocr_lock:
         if _ocr is None:
+            # The library behind the OCR reports its use to Microsoft unless this is set before it loads
+            os.environ["ORT_DISABLE_TELEMETRY"] = "1"
             from rapidocr import RapidOCR
 
             _ocr = RapidOCR(params={"Global.log_level": "warning"})
