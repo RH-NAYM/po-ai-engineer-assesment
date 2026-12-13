@@ -31,9 +31,10 @@ The first full start downloads about 7 GB (the AI server and the model); later s
 itself: the 12 samples use saved, unedited answers of the same model, while checks, registration and review run live.
 Give Docker at least 8 GB of memory for the AI (Docker Desktop: Settings, Resources).
 
-What was tried: the whole Docker setup on Linux with an NVIDIA card (all 12 samples, live), and *quick*. The Windows script was
-run through every path in PowerShell, but not on a real Windows computer; a Mac, and reading on the processor alone, were not
-tried. If something fails there, *quick* is the safe choice.
+What was tried: all 12 samples live in Docker on Linux with an NVIDIA card, and *quick*. The card was passed to the container by
+hand, because that laptop lacks the NVIDIA Container Toolkit which `docker-compose.gpu.yml` relies on. The Windows script was run
+through every path in PowerShell, but not on a real Windows computer. A Mac, and reading on the processor alone, were not tried.
+If something fails there, *quick* is the safe choice.
 
 **Without Docker, on Linux or a Mac:** Python 3.10 or newer, and for the AI [Ollama](https://ollama.com) with
 `ollama pull qwen3-vl:4b-instruct`.

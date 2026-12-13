@@ -96,7 +96,7 @@ The last row is the honest one. I then fixed two causes of those three holds, so
 - **A separate database and job queue.** SQLite and three workers inside one program handle this volume.
 - **Fixed templates per supplier.** They would read known digital PDFs almost instantly, but 9 of these 12 are scans, and every new supplier would need work. Worth adding later, with the AI as the fallback.
 
-Other choices: Python with FastAPI, and React for the screen. In Docker the app, the accounting API and the model server are separate containers. The start script uses an NVIDIA card if Docker can, an Ollama installed on a Mac or Windows computer if there is one, and otherwise the processor. The app runs without root rights and is reachable only from the same computer, because there is no login yet. I tested Docker on Linux with an NVIDIA card; a real Windows computer and a Mac I have not tried.
+Other choices: Python with FastAPI, and React for the screen. In Docker the app, the accounting API and the model server are separate containers. The start script uses an NVIDIA card if Docker can, an Ollama installed on a Mac or Windows computer if there is one, and otherwise the processor. The app runs without root rights and is reachable only from the same computer, because there is no login yet. I tested Docker on Linux with an NVIDIA card; a real Windows computer, a Mac and the processor alone I have not tried.
 
 ## 5. How you used AI, and how you checked it
 
