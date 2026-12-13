@@ -1,0 +1,677 @@
+{
+ "01": {
+  "supplier_name": "株式会社山田製作所",
+  "registration_no": "T1010001000101",
+  "invoice_number": "YM-2026-0107",
+  "issue_date": "2026-01-07",
+  "due_date": "2026-02-28",
+  "lines": [
+   {
+    "description": "精密部品A-100",
+    "quantity": 120,
+    "unit": "個",
+    "unit_price": 1250,
+    "tax_rate": 10,
+    "amount": 150000
+   },
+   {
+    "description": "精密部品B-220",
+    "quantity": 40,
+    "unit": "個",
+    "unit_price": 3400,
+    "tax_rate": 10,
+    "amount": 136000
+   },
+   {
+    "description": "梱包・輸送費",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 18000
+   }
+  ],
+  "subtotal": 304000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 304000,
+    "tax": 30400
+   }
+  ],
+  "total": 334400,
+  "handwriting": []
+ },
+ "02": {
+  "supplier_name": "大阪機械工業株式会社",
+  "registration_no": "T4040004000404",
+  "invoice_number": "OSK-26-0112",
+  "issue_date": "2026-01-12",
+  "due_date": "2026-02-20",
+  "lines": [
+   {
+    "description": "治具部材 No.001",
+    "quantity": 6,
+    "unit": "個",
+    "unit_price": 930,
+    "tax_rate": 10,
+    "amount": 5580
+   },
+   {
+    "description": "治具部材 No.002",
+    "quantity": 7,
+    "unit": "個",
+    "unit_price": 1060,
+    "tax_rate": 10,
+    "amount": 7420
+   },
+   {
+    "description": "治具部材 No.003",
+    "quantity": 8,
+    "unit": "個",
+    "unit_price": 1190,
+    "tax_rate": 10,
+    "amount": 9520
+   },
+   {
+    "description": "治具部材 No.004",
+    "quantity": 9,
+    "unit": "個",
+    "unit_price": 1320,
+    "tax_rate": 10,
+    "amount": 11880
+   },
+   {
+    "description": "治具部材 No.005",
+    "quantity": 10,
+    "unit": "個",
+    "unit_price": 1450,
+    "tax_rate": 10,
+    "amount": 14500
+   },
+   {
+    "description": "治具部材 No.006",
+    "quantity": 11,
+    "unit": "個",
+    "unit_price": 1580,
+    "tax_rate": 10,
+    "amount": 17380
+   },
+   {
+    "description": "治具部材 No.007",
+    "quantity": 12,
+    "unit": "個",
+    "unit_price": 1710,
+    "tax_rate": 10,
+    "amount": 20520
+   },
+   {
+    "description": "治具部材 No.008",
+    "quantity": 13,
+    "unit": "個",
+    "unit_price": 1840,
+    "tax_rate": 10,
+    "amount": 23920
+   },
+   {
+    "description": "治具部材 No.009",
+    "quantity": 14,
+    "unit": "個",
+    "unit_price": 1970,
+    "tax_rate": 10,
+    "amount": 27580
+   },
+   {
+    "description": "治具部材 No.010",
+    "quantity": 15,
+    "unit": "個",
+    "unit_price": 2100,
+    "tax_rate": 10,
+    "amount": 31500
+   },
+   {
+    "description": "治具部材 No.011",
+    "quantity": 16,
+    "unit": "個",
+    "unit_price": 2230,
+    "tax_rate": 10,
+    "amount": 35680
+   },
+   {
+    "description": "治具部材 No.012",
+    "quantity": 17,
+    "unit": "個",
+    "unit_price": 2360,
+    "tax_rate": 10,
+    "amount": 40120
+   },
+   {
+    "description": "治具部材 No.013",
+    "quantity": 18,
+    "unit": "個",
+    "unit_price": 2490,
+    "tax_rate": 10,
+    "amount": 44820
+   },
+   {
+    "description": "治具部材 No.014",
+    "quantity": 19,
+    "unit": "個",
+    "unit_price": 2620,
+    "tax_rate": 10,
+    "amount": 49780
+   },
+   {
+    "description": "治具部材 No.015",
+    "quantity": 20,
+    "unit": "個",
+    "unit_price": 2750,
+    "tax_rate": 10,
+    "amount": 55000
+   },
+   {
+    "description": "治具部材 No.016",
+    "quantity": 21,
+    "unit": "個",
+    "unit_price": 2880,
+    "tax_rate": 10,
+    "amount": 60480
+   },
+   {
+    "description": "治具部材 No.017",
+    "quantity": 22,
+    "unit": "個",
+    "unit_price": 3010,
+    "tax_rate": 10,
+    "amount": 66220
+   },
+   {
+    "description": "治具部材 No.018",
+    "quantity": 23,
+    "unit": "個",
+    "unit_price": 3140,
+    "tax_rate": 10,
+    "amount": 72220
+   },
+   {
+    "description": "治具部材 No.019",
+    "quantity": 24,
+    "unit": "個",
+    "unit_price": 3270,
+    "tax_rate": 10,
+    "amount": 78480
+   },
+   {
+    "description": "治具部材 No.020",
+    "quantity": 25,
+    "unit": "個",
+    "unit_price": 3400,
+    "tax_rate": 10,
+    "amount": 85000
+   },
+   {
+    "description": "治具部材 No.021",
+    "quantity": 26,
+    "unit": "個",
+    "unit_price": 3530,
+    "tax_rate": 10,
+    "amount": 91780
+   },
+   {
+    "description": "治具部材 No.022",
+    "quantity": 27,
+    "unit": "個",
+    "unit_price": 3660,
+    "tax_rate": 10,
+    "amount": 98820
+   },
+   {
+    "description": "治具部材 No.023",
+    "quantity": 28,
+    "unit": "個",
+    "unit_price": 3790,
+    "tax_rate": 10,
+    "amount": 106120
+   },
+   {
+    "description": "治具部材 No.024",
+    "quantity": 29,
+    "unit": "個",
+    "unit_price": 3920,
+    "tax_rate": 10,
+    "amount": 113680
+   },
+   {
+    "description": "治具部材 No.025",
+    "quantity": 30,
+    "unit": "個",
+    "unit_price": 4050,
+    "tax_rate": 10,
+    "amount": 121500
+   },
+   {
+    "description": "治具部材 No.026",
+    "quantity": 31,
+    "unit": "個",
+    "unit_price": 4180,
+    "tax_rate": 10,
+    "amount": 129580
+   }
+  ],
+  "subtotal": 1419080,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 1419080,
+    "tax": 141908
+   }
+  ],
+  "total": 1560988,
+  "handwriting": []
+ },
+ "03": {
+  "supplier_name": "東京フーズ株式会社",
+  "registration_no": "T3030003000303",
+  "invoice_number": "TF-2026-0115",
+  "issue_date": "2026-01-15",
+  "due_date": "2026-02-15",
+  "lines": [
+   {
+    "description": "業務用コーヒー豆 1kg",
+    "quantity": 24,
+    "unit": "袋",
+    "unit_price": 2800,
+    "tax_rate": 8,
+    "amount": 67200
+   },
+   {
+    "description": "紙コップ 100個入",
+    "quantity": 30,
+    "unit": "箱",
+    "unit_price": 1200,
+    "tax_rate": 10,
+    "amount": 36000
+   },
+   {
+    "description": "ミネラルウォーター 2L",
+    "quantity": 48,
+    "unit": "本",
+    "unit_price": 180,
+    "tax_rate": 8,
+    "amount": 8640
+   },
+   {
+    "description": "配送手数料",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 3500
+   }
+  ],
+  "subtotal": 115340,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 39500,
+    "tax": 3950
+   },
+   {
+    "rate": 8,
+    "taxable": 75840,
+    "tax": 6067
+   }
+  ],
+  "total": 125357,
+  "handwriting": []
+ },
+ "04": {
+  "supplier_name": "有限会社佐藤商店",
+  "registration_no": "T2020002000202",
+  "invoice_number": "SATO-260118",
+  "issue_date": "2026-01-18",
+  "due_date": "2026-03-31",
+  "lines": [
+   {
+    "description": "事務用品セット",
+    "quantity": 15,
+    "unit": "セット",
+    "unit_price": 4800,
+    "tax_rate": 10,
+    "amount": 72000
+   },
+   {
+    "description": "コピー用紙 A4",
+    "quantity": 60,
+    "unit": "箱",
+    "unit_price": 2450,
+    "tax_rate": 10,
+    "amount": 147000
+   }
+  ],
+  "subtotal": 219000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 219000,
+    "tax": 21900
+   }
+  ],
+  "total": 240900,
+  "handwriting": [
+   "受領 1/20 経理"
+  ]
+ },
+ "05": {
+  "supplier_name": "みらいITソリューションズ株式会社",
+  "registration_no": "T5050005000505",
+  "invoice_number": "MIT-2026-011",
+  "issue_date": "2026-01-20",
+  "due_date": "2026-02-28",
+  "lines": [
+   {
+    "description": "基幹システム保守 (1月分)",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 280000
+   },
+   {
+    "description": "障害対応 (時間外)",
+    "quantity": 6,
+    "unit": "時間",
+    "unit_price": 12000,
+    "tax_rate": 10,
+    "amount": 72000
+   },
+   {
+    "description": "VPN 回線利用料",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 45000
+   }
+  ],
+  "subtotal": 397000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 397000,
+    "tax": 39700
+   }
+  ],
+  "total": 436700,
+  "handwriting": []
+ },
+ "06": {
+  "supplier_name": "ヤマダ製作所",
+  "registration_no": "T1010001000101",
+  "invoice_number": "YM-2026-0122",
+  "issue_date": "2026-01-22",
+  "due_date": "2026-02-28",
+  "lines": [
+   {
+    "description": "表面処理加工",
+    "quantity": 200,
+    "unit": "個",
+    "unit_price": 340,
+    "tax_rate": 10,
+    "amount": 68000
+   },
+   {
+    "description": "特急対応費",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 25000
+   }
+  ],
+  "subtotal": 93000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 93000,
+    "tax": 9300
+   }
+  ],
+  "total": 102300,
+  "handwriting": []
+ },
+ "07": {
+  "supplier_name": "株式会社山田製作所",
+  "registration_no": "T1010001000101",
+  "invoice_number": "YM-2026-0107",
+  "issue_date": "2026-01-07",
+  "due_date": "2026-02-28",
+  "lines": [
+   {
+    "description": "精密部品A-100",
+    "quantity": 120,
+    "unit": "個",
+    "unit_price": 1250,
+    "tax_rate": 10,
+    "amount": 150000
+   },
+   {
+    "description": "精密部品B-220",
+    "quantity": 40,
+    "unit": "個",
+    "unit_price": 3400,
+    "tax_rate": 10,
+    "amount": 136000
+   },
+   {
+    "description": "梱包・輸送費",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 18000
+   }
+  ],
+  "subtotal": 304000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 304000,
+    "tax": 30400
+   }
+  ],
+  "total": 334400,
+  "handwriting": []
+ },
+ "08": {
+  "supplier_name": "東京フーズ株式会社",
+  "registration_no": "T3030003000303",
+  "invoice_number": "TF-2026-0125",
+  "issue_date": "2026-01-25",
+  "due_date": "2026-02-25",
+  "lines": [
+   {
+    "description": "冷凍食材セット",
+    "quantity": 12,
+    "unit": "箱",
+    "unit_price": 8600,
+    "tax_rate": 8,
+    "amount": 103200
+   },
+   {
+    "description": "保冷配送料",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 6800
+   }
+  ],
+  "subtotal": 110000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 6800,
+    "tax": 680
+   },
+   {
+    "rate": 8,
+    "taxable": 103200,
+    "tax": 8256
+   }
+  ],
+  "total": 118936,
+  "handwriting": [
+   "至急",
+   "→ 3/15 に変更"
+  ]
+ },
+ "09": {
+  "supplier_name": "大阪機械工業株式会社",
+  "registration_no": "T4040004000404",
+  "invoice_number": "OSK-26-0128",
+  "issue_date": "2026-01-28",
+  "due_date": "2026-02-20",
+  "lines": [
+   {
+    "description": "シャフト加工",
+    "quantity": 37,
+    "unit": "個",
+    "unit_price": 2733,
+    "tax_rate": 10,
+    "amount": 101121
+   },
+   {
+    "description": "熱処理",
+    "quantity": 37,
+    "unit": "個",
+    "unit_price": 891,
+    "tax_rate": 10,
+    "amount": 32967
+   }
+  ],
+  "subtotal": 134088,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 134088,
+    "tax": 13408
+   }
+  ],
+  "total": 147497,
+  "handwriting": []
+ },
+ "10": {
+  "supplier_name": "新星ロジスティクス株式会社",
+  "registration_no": "T9090009000909",
+  "invoice_number": "SSL-2026-0203",
+  "issue_date": "2026-02-03",
+  "due_date": "2026-03-31",
+  "lines": [
+   {
+    "description": "倉庫保管料 (1月分)",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 120000
+   },
+   {
+    "description": "入出庫作業",
+    "quantity": 340,
+    "unit": "件",
+    "unit_price": 220,
+    "tax_rate": 10,
+    "amount": 74800
+   }
+  ],
+  "subtotal": 194800,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 194800,
+    "tax": 19480
+   }
+  ],
+  "total": 214280,
+  "handwriting": []
+ },
+ "11": {
+  "supplier_name": "有限会社佐藤商店",
+  "registration_no": "T2020002000202",
+  "invoice_number": "SATO-260205",
+  "issue_date": "2026-02-05",
+  "due_date": "2026-03-31",
+  "lines": [
+   {
+    "description": "清掃用品一式",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 34500
+   },
+   {
+    "description": "トイレットペーパー",
+    "quantity": 40,
+    "unit": "箱",
+    "unit_price": 1980,
+    "tax_rate": 10,
+    "amount": 79200
+   }
+  ],
+  "subtotal": 113700,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 113700,
+    "tax": 11370
+   }
+  ],
+  "total": 125070,
+  "handwriting": []
+ },
+ "12": {
+  "supplier_name": "みらいITソリューションズ株式会社",
+  "registration_no": "T5050005000505",
+  "invoice_number": "MIT-2026-014",
+  "issue_date": "2026-02-10",
+  "due_date": "2026-03-31",
+  "lines": [
+   {
+    "description": "業務システム改修",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": 450000
+   },
+   {
+    "description": "追加ライセンス",
+    "quantity": 5,
+    "unit": "本",
+    "unit_price": 24000,
+    "tax_rate": 10,
+    "amount": 120000
+   },
+   {
+    "description": "値引き",
+    "quantity": null,
+    "unit": "式",
+    "unit_price": null,
+    "tax_rate": 10,
+    "amount": -30000
+   }
+  ],
+  "subtotal": 540000,
+  "taxes": [
+   {
+    "rate": 10,
+    "taxable": 540000,
+    "tax": 54000
+   }
+  ],
+  "total": 594000,
+  "handwriting": []
+ }
+}

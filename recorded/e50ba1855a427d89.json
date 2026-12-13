@@ -1,0 +1,52 @@
+{
+ "file": "invoice_07.jpg",
+ "reader": "local: qwen3-vl:4b-instruct",
+ "seconds": 9.2,
+ "input_tokens": 1478,
+ "output_tokens": 407,
+ "reading": {
+  "supplier_name": "株式会社山田製作所",
+  "registration_no": "T1010001000101",
+  "addressee": "株式会社サンプル商事",
+  "invoice_number": "YM-2026-0107",
+  "issue_date": "2026年1月7日",
+  "due_date": "2026年2月28日",
+  "lines": [
+   {
+    "description": "精密部品A-100",
+    "quantity": "120",
+    "unit": "個",
+    "unit_price": "1,250",
+    "tax_rate": "-",
+    "amount": "150,000"
+   },
+   {
+    "description": "精密部品B-220",
+    "quantity": "40",
+    "unit": "個",
+    "unit_price": "3,400",
+    "tax_rate": "-",
+    "amount": "136,000"
+   },
+   {
+    "description": "梱包・輸送費",
+    "quantity": "-",
+    "unit": "式",
+    "unit_price": "-",
+    "tax_rate": "-",
+    "amount": "18,000"
+   }
+  ],
+  "subtotal": "304,000",
+  "taxes": [
+   {
+    "rate": "10%",
+    "taxable": "304,000",
+    "tax": "30,400"
+   }
+  ],
+  "total": "334,400",
+  "bank_details": "架空銀行 丸の内支店 普通 1234567",
+  "handwriting": []
+ }
+}

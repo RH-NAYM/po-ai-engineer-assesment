@@ -1,0 +1,44 @@
+{
+ "file": "invoice_10.jpg",
+ "reader": "local: qwen3-vl:4b-instruct",
+ "seconds": 9.8,
+ "input_tokens": 2559,
+ "output_tokens": 350,
+ "reading": {
+  "supplier_name": "新星ロジスティクス株式会社",
+  "registration_no": "T9090009000909",
+  "addressee": "株式会社サンプル商事",
+  "invoice_number": "SSL-2026-0203",
+  "issue_date": "2026年2月3日",
+  "due_date": "2026年3月31日",
+  "lines": [
+   {
+    "description": "倉庫保管料(1月分)",
+    "quantity": "-",
+    "unit": "式",
+    "unit_price": "120,000",
+    "tax_rate": "-",
+    "amount": "120,000"
+   },
+   {
+    "description": "入出庫作業",
+    "quantity": "340",
+    "unit": "件",
+    "unit_price": "220",
+    "tax_rate": "-",
+    "amount": "74,800"
+   }
+  ],
+  "subtotal": "194,800",
+  "taxes": [
+   {
+    "rate": "10%",
+    "taxable": "194,800",
+    "tax": "19,480"
+   }
+  ],
+  "total": "214,280",
+  "bank_details": "架空銀行 丸の内支店 普通 1234567",
+  "handwriting": []
+ }
+}

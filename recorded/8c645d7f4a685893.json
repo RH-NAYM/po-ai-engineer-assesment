@@ -1,0 +1,44 @@
+{
+ "file": "invoice_09.pdf",
+ "reader": "local: qwen3-vl:4b-instruct",
+ "seconds": 9.6,
+ "input_tokens": 2559,
+ "output_tokens": 337,
+ "reading": {
+  "supplier_name": "大阪機械工業株式会社",
+  "registration_no": "T4040004000404",
+  "addressee": "株式会社サンプル商事",
+  "invoice_number": "OSK-26-0128",
+  "issue_date": "2026年1月28日",
+  "due_date": "2026年2月20日",
+  "lines": [
+   {
+    "description": "シャフト加工",
+    "quantity": "37",
+    "unit": "個",
+    "unit_price": "2,733",
+    "tax_rate": "-",
+    "amount": "101,121"
+   },
+   {
+    "description": "熱処理",
+    "quantity": "37",
+    "unit": "個",
+    "unit_price": "891",
+    "tax_rate": "-",
+    "amount": "32,967"
+   }
+  ],
+  "subtotal": "134,088",
+  "taxes": [
+   {
+    "rate": "10%",
+    "taxable": "134,088",
+    "tax": "13,408"
+   }
+  ],
+  "total": "147,497",
+  "bank_details": "架空銀行 丸の内支店 普通1234567",
+  "handwriting": []
+ }
+}

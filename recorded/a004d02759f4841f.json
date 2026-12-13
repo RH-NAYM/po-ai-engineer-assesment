@@ -1,0 +1,52 @@
+{
+ "file": "invoice_08.jpg",
+ "reader": "local: qwen3-vl:4b-instruct",
+ "seconds": 10.7,
+ "input_tokens": 2654,
+ "output_tokens": 388,
+ "reading": {
+  "supplier_name": "東京フーズ株式会社",
+  "registration_no": "T3030003000303",
+  "addressee": "株式会社サンプル商事",
+  "invoice_number": "TF-2026-0125",
+  "issue_date": "2026年1月25日",
+  "due_date": "2026年2月25日",
+  "lines": [
+   {
+    "description": "冷凍食材セット",
+    "quantity": "12",
+    "unit": "箱",
+    "unit_price": "8,600",
+    "tax_rate": "8%",
+    "amount": "103,200"
+   },
+   {
+    "description": "保冷配送料",
+    "quantity": "-",
+    "unit": "式",
+    "unit_price": "-",
+    "tax_rate": "10%",
+    "amount": "6,800"
+   }
+  ],
+  "subtotal": "110,000",
+  "taxes": [
+   {
+    "rate": "10%",
+    "taxable": "6,800",
+    "tax": "680"
+   },
+   {
+    "rate": "8%",
+    "taxable": "103,200",
+    "tax": "8,256"
+   }
+  ],
+  "total": "118,936",
+  "bank_details": "架空銀行 丸の内支店 普通1234567",
+  "handwriting": [
+   "至急",
+   "→ 3,75 に変更"
+  ]
+ }
+}

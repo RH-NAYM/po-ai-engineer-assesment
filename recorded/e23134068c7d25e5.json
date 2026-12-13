@@ -1,0 +1,44 @@
+{
+ "file": "invoice_11.jpg",
+ "reader": "local: qwen3-vl:4b-instruct",
+ "seconds": 9.8,
+ "input_tokens": 2654,
+ "output_tokens": 336,
+ "reading": {
+  "supplier_name": "有限会社佐藤商店",
+  "registration_no": "T2020002000202",
+  "addressee": "株式会社サンプル商事",
+  "invoice_number": "SATO-260205",
+  "issue_date": "令和8年2月5日",
+  "due_date": "令和8年3月31日",
+  "lines": [
+   {
+    "description": "清掃用品一式",
+    "quantity": "-",
+    "unit": "式",
+    "unit_price": "34,500",
+    "tax_rate": "-",
+    "amount": "34,500"
+   },
+   {
+    "description": "トイレットペーパー",
+    "quantity": "40",
+    "unit": "箱",
+    "unit_price": "1,980",
+    "tax_rate": "-",
+    "amount": "79,200"
+   }
+  ],
+  "subtotal": "113,700",
+  "taxes": [
+   {
+    "rate": "10%",
+    "taxable": "113,700",
+    "tax": "11,370"
+   }
+  ],
+  "total": "125,070",
+  "bank_details": "架空銀行 丸の内支店 普通 1234567",
+  "handwriting": []
+ }
+}
