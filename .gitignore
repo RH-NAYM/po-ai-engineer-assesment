@@ -1,0 +1,10 @@
+.venv/
+.env
+data/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+# Recruiting correspondence: contains other people's contact details, not part of the solution
+email-response.txt
+job-description.txt
