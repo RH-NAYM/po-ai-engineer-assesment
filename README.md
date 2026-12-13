@@ -63,9 +63,13 @@ You need Docker Desktop, or Docker with Compose 2.24 or newer. The start script 
 
 | It finds | It uses | One page takes |
 |---|---|---|
-| An NVIDIA card that Docker can use | The card, inside Docker | about 12 seconds on a 6 GB laptop card |
+| An NVIDIA card with a working driver | The card, inside Docker | about 12 seconds on a 6 GB laptop card |
 | Ollama with the model, on a Mac or Windows | That Ollama, so Apple and AMD chips work too | depends on the chip |
 | Neither | The processor, inside Docker | a little over 2 minutes on a laptop |
+
+On Linux, Docker can use an NVIDIA card only with the NVIDIA Container Toolkit. If that is missing, the script offers to
+install it (Ubuntu, Debian and Arch). It asks for your password and restarts Docker once. If you say no, or it doesn't work,
+the processor is used. `./docker-start.sh cpu` skips the card altogether. At the end the script prints what the AI runs on.
 
 The first full start downloads about 7 GB. After that it starts in seconds. Give Docker at least 8 GB of memory for the AI
 (in Docker Desktop: Settings, Resources).
@@ -75,13 +79,35 @@ registration and the review screen run for real.
 
 Stop it with `docker compose down`. Your results are kept.
 
+### Watching it work
+
+With Docker, `docker compose logs -f app` follows the log. `./run.sh` prints the same in its own window. It shows whether the AI
+runs on the graphics card or the processor, every step, and a summary for each invoice:
+
+```text
+#9 invoice_09.pdf started by reviewer
+#9 invoice_09.pdf 1 page opened, waiting for the reader
+#9 invoice_09.pdf read by local: qwen3-vl:4b-instruct, 16 s
+---- #9 invoice_09.pdf ----
+     Result:     ON HOLD, a person decides
+     Supplier:   大阪機械工業株式会社 (P-1004)
+     Invoice:    OSK-26-0128, due 2026-02-20
+     Total:      ¥147,497 (2 lines)
+     Reason:     Subtotal plus tax is ¥147,496, but the invoice says ¥147,497 (difference ¥1). ...
+     Time:       20.3 s, 1 page
+     ----
+So far: 1 on hold, 9 not run yet, 2 running
+```
+
+Bank accounts are left out of the log.
+
 ### What I tested
 
 | Setup | Tested |
 |---|---|
 | Installer | *Minimal* on a bare Ubuntu 24.04. Python on a bare Arch. *Full* on a laptop that already had Ollama and the model, so installing those two, and Docker, is untested. Not on a Mac |
 | Docker on Linux, processor only | Yes, with the real model |
-| Docker on Linux, NVIDIA card | Yes, all 12 samples. That laptop has no NVIDIA Container Toolkit, so I passed the card to the container by hand and have not tried `docker-compose.gpu.yml` itself |
+| Docker on Linux, NVIDIA card | All 12 samples, with the card passed to the container by hand. Separately, the automatic setup on Ubuntu 24.04: after it, Docker and `docker-compose.gpu.yml` could use the card. The setup on Arch is untested |
 | Docker on Windows | Only the script, in PowerShell with a stand-in for Docker. Not on a real Windows computer |
 | Docker on a Mac | No |
 
@@ -217,7 +243,7 @@ flowchart LR
 | `app/checks.py` | Every rule that can stop an invoice |
 | `app/accounting.py` | Accounting API client and its constraints |
 | `app/pipeline.py` | The flow, and what a person may do |
-| `app/store.py` | SQLite documents and history |
+| `app/store.py`, `app/logbook.py` | SQLite documents and history; the log with a summary per invoice |
 | `install.sh`, `run.sh`, `reset.sh` | Set up this computer, start the system, delete all results |
 | `Dockerfile`, `docker-compose*.yml`, `docker-start.*` | The same system in Docker |
 | `web/` | React screen in Japanese and English (`src/i18n.tsx`). `web/dist` is committed, so Node is not needed to run it |

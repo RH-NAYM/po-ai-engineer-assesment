@@ -6,7 +6,7 @@ import re
 import threading
 from datetime import datetime, timezone
 
-from . import config, partners
+from . import config, logbook, partners
 from .accounting import AccountingClient, AccountingError, Unreachable, build_payload
 from .checks import Context, run_checks
 from .loader import SUFFIXES, UnreadableFile, load_pages
@@ -42,6 +42,14 @@ class Pipeline:
         self._wake = threading.Event()
         self._decide()  # readings finished just before the last stop
 
+    def _log(self, doc_id, actor, action, detail=""):
+        self.store.log(doc_id, actor, action, detail)
+        logbook.step(self.store.get(doc_id), actor, action, detail)
+
+    def _summarise(self, doc_id):
+        logbook.summary(self.store.get(doc_id))
+        logbook.totals(self.store.all())
+
     # -- intake -------------------------------------------------------------------------------------------
 
     def receive(self, filename, data, actor="system"):
@@ -52,9 +60,9 @@ class Pipeline:
         if doc_id is None:
             existing = self.store.by_hash(sha256)
             if existing["filename"] != filename:
-                self.store.log(existing["id"], actor, "same_file", filename)
+                self._log(existing["id"], actor, "same_file", filename)
             return existing, False
-        self.store.log(doc_id, actor, "received", filename)
+        self._log(doc_id, actor, "received", filename)
         self._wake.set()
         return self.store.get(doc_id), True
 
@@ -86,7 +94,7 @@ class Pipeline:
                     f"同時に処理できるのは{n}件までです。この請求書は開始していません。"
                     "処理中の請求書が終わってから、もう一度実行してください。",
                 )
-            self.store.log(doc_id, actor, "run" if doc["status"] == "waiting" else "run_again")
+            self._log(doc_id, actor, "run" if doc["status"] == "waiting" else "run_again")
         self._wake.set()
 
     def start_workers(self):
@@ -125,6 +133,7 @@ class Pipeline:
                     alone = config.AUTO_REGISTER and doc["again"] != "person"
                     if not self.check(doc["id"], clean_status="read" if alone else "review") and alone:
                         self._register(doc["id"], actor="system", route="auto")
+                    self._summarise(doc["id"])
 
     def _finish(self, doc_id):
         started = datetime.fromisoformat(self.store.get(doc_id)["started"] or now())
@@ -140,6 +149,8 @@ class Pipeline:
                 self._keep_pages(doc["id"], pages)
             # A blank back page has nothing to read, and a model asked about nothing may invent something
             written = [p for p in pages if p.text.strip()] or pages
+            count = "1 page" if len(written) == 1 else f"{len(written)} pages"
+            logbook.say(doc, f"{count} opened, waiting for the reader")
             result = self._ask_reader([p.image for p in written], file_hash)
         except (UnreadableFile, ReaderError) as exc:
             self._read_failed(doc, str(exc))
@@ -156,7 +167,7 @@ class Pipeline:
             doc_id, (reading, indexes) = ids[number - 1], parts[number - 1]
             if len(parts) > 1:
                 self._keep_pages(doc_id, [written[i] for i in indexes])
-                self.store.log(doc_id, "system", "split", f"{doc['filename']}: {number} / {len(parts)}")
+                self._log(doc_id, "system", "split", f"{doc['filename']}: {number} / {len(parts)}")
             self._keep_reading(doc_id, reading, result)
 
     def _extra_document(self, doc, number, count):
@@ -208,7 +219,7 @@ class Pipeline:
             self._match_partner(invoice)
         except AccountingError:
             pass  # check() reports that accounting is down
-        self.store.log(doc_id, "AI", "read", f"{result.reader}, {result.seconds:.0f} s")
+        self._log(doc_id, "AI", "read", f"{result.reader}, {result.seconds:.0f} s")
         doc = self.store.get(doc_id)
         if doc["again"] == "registered":
             self._compare(doc, invoice)
@@ -236,7 +247,7 @@ class Pipeline:
         same = all(change.startswith("addressee:") and ours for change in changes)
         self._finish(doc["id"])
         self.store.update(doc["id"], status="registered", rerun={"same": same, "failed": False})
-        self.store.log(doc["id"], "system", "same_again" if same else "differs", "; ".join(changes))
+        self._log(doc["id"], "system", "same_again" if same else "differs", "; ".join(changes))
 
     def _ask_reader(self, images, sha256):
         try:
@@ -256,10 +267,11 @@ class Pipeline:
         self._finish(doc["id"])
         if doc["again"] == "registered":
             self.store.update(doc["id"], status="registered", rerun={"same": False, "failed": True})
-            self.store.log(doc["id"], "system", "read_failed", reason)
+            self._log(doc["id"], "system", "read_failed", reason)
             return
         self.store.update(doc["id"], status="review", original=None, invoice=Invoice(), findings=[finding])
-        self.store.log(doc["id"], "system", "read_failed", reason)
+        self._log(doc["id"], "system", "read_failed", reason)
+        self._summarise(doc["id"])
 
     def _not_ourselves(self, invoice, page_text):
         """Some layouts make the model take us, the customer, for the supplier. We never bill ourselves."""
@@ -313,10 +325,10 @@ class Pipeline:
             record = self.accounting.register(build_payload(doc["invoice"]))
         except AccountingError as exc:
             self.store.update(doc_id, status="review", findings=[*doc["findings"], _api_finding(exc)])
-            self.store.log(doc_id, "accounting", "refused", (exc.message, exc.message_ja))
+            self._log(doc_id, "accounting", "refused", (exc.message, exc.message_ja))
             return False
         self.store.update(doc_id, status="registered", route=route, accounting_id=record["accounting_id"])
-        self.store.log(doc_id, actor, "registered", record["accounting_id"])
+        self._log(doc_id, actor, "registered", record["accounting_id"])
         return True
 
     # -- what a person can do -----------------------------------------------------------------------------
@@ -338,8 +350,9 @@ class Pipeline:
             changes = _changes(before, invoice)
             if changes:
                 self.store.update(doc_id, invoice=invoice)
-                self.store.log(doc_id, actor, "corrected", "; ".join(changes))
+                self._log(doc_id, actor, "corrected", "; ".join(changes))
             self.check(doc_id)
+            self._summarise(doc_id)
 
     def recheck(self, doc_id, actor):
         """For when something outside the invoice changed, such as a supplier added to the master."""
@@ -352,7 +365,8 @@ class Pipeline:
                 except AccountingError:
                     pass
             self.check(doc_id)
-            self.store.log(doc_id, actor, "rechecked")
+            self._log(doc_id, actor, "rechecked")
+            self._summarise(doc_id)
 
     def approve(self, doc_id, confirmed, actor):
         """`confirmed` holds the messages the person ticked. All current findings must be among them, so
@@ -370,16 +384,18 @@ class Pipeline:
                 )
             if findings:
                 pair = (" / ".join(f.message for f in findings), " / ".join(f.message_ja for f in findings))
-                self.store.log(doc_id, actor, "confirmed", pair)
+                self._log(doc_id, actor, "confirmed", pair)
             if not self._register(doc_id, actor, route="person"):
                 refusal = self.store.get(doc_id)["findings"][-1]
                 raise NotAllowed(refusal.message, refusal.message_ja)
+            self._summarise(doc_id)
 
     def reject(self, doc_id, reason, actor):
         with self._register_lock:
             self._in_review(doc_id)
             self.store.update(doc_id, status="rejected")
-            self.store.log(doc_id, actor, "rejected", reason)
+            self._log(doc_id, actor, "rejected", reason)
+            self._summarise(doc_id)
 
     def missing_in_accounting(self):
         """Documents we marked registered that accounting does not have, or holds with another total."""
@@ -399,10 +415,10 @@ class Pipeline:
                 try:
                     record = self.accounting.register(build_payload(self.store.get(doc_id)["invoice"]))
                 except AccountingError as exc:
-                    self.store.log(doc_id, "accounting", "refused", (exc.message, exc.message_ja))
+                    self._log(doc_id, "accounting", "refused", (exc.message, exc.message_ja))
                     continue
                 self.store.update(doc_id, accounting_id=record["accounting_id"])
-                self.store.log(doc_id, actor, "sent_again", record["accounting_id"])
+                self._log(doc_id, actor, "sent_again", record["accounting_id"])
 
 
 def _api_finding(exc):

@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import logging
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,6 +16,8 @@ from . import ReaderError, ReadResult
 from .pages import group_pages
 from .prompt import PROMPT
 
+log = logging.getLogger("invoice-intake")
+
 
 def jpeg_base64(image):
     buffer = io.BytesIO()
@@ -22,9 +25,16 @@ def jpeg_base64(image):
     return base64.b64encode(buffer.getvalue()).decode()
 
 
+def _where(share):
+    """`share` is how much of the model sits in graphics memory, from 0 to 1."""
+    if share >= 0.99:
+        return "the graphics card"
+    return f"the graphics card ({share:.0%}) and the processor" if share > 0.01 else "the processor (a few minutes per page)"
+
+
 def strict_schema():
     """Every field is required text of at least one character; an empty cell is written "-".
-    Offering null instead made the local model drop printed quantities (see SUBMISSION.md section 5)."""
+    Offering null instead made the local model drop printed quantities."""
     schema = Reading.model_json_schema()
     for node in [schema, *schema["$defs"].values()]:
         node["required"] = list(node["properties"])
@@ -132,8 +142,12 @@ class OllamaReader:
         body = {"model": self.model, "keep_alive": KEEP_LOADED, "options": {"num_ctx": TUNED_CONTEXT}}
         try:
             httpx.post(f"{config.OLLAMA_URL}/api/generate", json=body, timeout=config.OLLAMA_TIMEOUT_S)
-        except httpx.HTTPError:
-            pass  # the first invoice loads it, or reports the problem
+            loaded = httpx.get(f"{config.OLLAMA_URL}/api/ps", timeout=10).json().get("models") or []
+        except (httpx.HTTPError, ValueError):
+            return  # the first invoice loads it, or reports the problem
+        for model in loaded:
+            if model.get("name") == self.model and model.get("size"):
+                log.info("The AI model is loaded and runs on %s", _where(model.get("size_vram", 0) / model["size"]))
 
     def read(self, images, sha256=None):
         started = time.monotonic()

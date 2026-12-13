@@ -8,14 +8,14 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config
+from . import config, logbook
 from .accounting import AccountingError, Unreachable
 from .models import Invoice
 from .pipeline import NotAllowed, Pipeline
 from .readers import own_server
 from .readers.ollama import OllamaReader
 
-logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logging.basicConfig(level=logging.INFO, format="%(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
 ACTOR = "reviewer"  # no login yet: see SUBMISSION.md section 3
 
@@ -51,6 +51,8 @@ def create_app(pipeline=None):
                 send_again_at_start(app.state.pipeline)
             app.state.pipeline.receive_folder(config.INBOX_DIR)
             app.state.pipeline.start_workers()
+            logbook.log.info("Ready. Invoices are read by %s", app.state.pipeline.reader.name)
+            logbook.totals(app.state.pipeline.store.all())
             if isinstance(app.state.pipeline.reader, OllamaReader):
                 threading.Thread(target=app.state.pipeline.reader.warm_up, daemon=True).start()
             yield
