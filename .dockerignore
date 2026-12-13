@@ -1,0 +1,11 @@
+# Only what the image needs is sent to Docker. A list of what is allowed cannot leak a new secret file by accident.
+*
+!accounting_api.py
+!app/
+!invoices/
+!recorded/
+!docker/requirements.lock
+!web/
+web/node_modules/
+web/dist/
+**/__pycache__/

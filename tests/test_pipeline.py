@@ -171,3 +171,21 @@ def test_every_finding_is_in_both_languages(pipeline):
     for doc in process(pipeline).values():
         for finding in doc["findings"]:
             assert finding.message_ja and finding.message_ja != finding.message
+
+
+def test_start_waits_for_accounting_and_opens_without_it(monkeypatch):
+    from app import main
+
+    waits, answers = [], [Unreachable(), Unreachable(), None]
+
+    class Late:
+        def send_again(self, actor):
+            answer = answers.pop(0)
+            if answer:
+                raise answer
+
+    monkeypatch.setattr(main.time, "sleep", waits.append)
+    main.send_again_at_start(Late())
+    assert answers == [] and len(waits) == 2
+    answers[:] = [Unreachable()] * 5
+    main.send_again_at_start(Late(), wait_s=5)  # must not raise

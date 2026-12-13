@@ -1,0 +1,107 @@
+# The whole system: screen and checks, the accounting API (mock), and the AI. Runs on any computer with Docker.
+#   ./docker-start.sh  (Mac, Linux)   docker-start.bat  (Windows)   finds a graphics card by itself
+#   docker compose up --build         the same on the processor only
+name: invoice-intake
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  app:
+    build: .
+    image: ${IMAGE_NAME:-invoice-intake}:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      accounting: { condition: service_healthy }
+      model: { condition: service_completed_successfully }
+    # Only this computer can open it: there is no login yet (SUBMISSION.md section 3)
+    ports: ["127.0.0.1:${PORT:-8000}:8000"]
+    environment:
+      READER: ${READER:-auto}
+      OLLAMA_URL: ${DOCKER_OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3-vl:4b-instruct}
+      OLLAMA_TUNED: ${DOCKER_OLLAMA_TUNED:-true} # the container below has the faster settings
+      OLLAMA_TIMEOUT_S: 3600 # a processor needs minutes for one page
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      MAX_RUNNING: ${MAX_RUNNING:-3}
+      AUTO_RUN: ${AUTO_RUN:-false}
+      AUTO_REGISTER: ${AUTO_REGISTER:-true}
+      OUR_COMPANY: ${OUR_COMPANY:-サンプル商事}
+      ACCOUNTING_URL: http://accounting:8080
+      # The mock forgets everything when it stops. At start the app sends again only what is missing there.
+      ACCOUNTING_WAS_RESET: 1
+    volumes: ["data:/app/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    deploy: { resources: { limits: { memory: 3g } } }
+    logging: *logs
+
+  # Stands in for the client's accounting system. The file is used exactly as it was given.
+  accounting:
+    image: ${IMAGE_NAME:-invoice-intake}:${IMAGE_TAG:-latest}
+    build: .
+    command: ["python", "accounting_api.py"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:${ACCOUNTING_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 1s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy: { resources: { limits: { memory: 256m } } }
+    logging: *logs
+
+  # The AI. No port is published: only the app talks to it.
+  ollama:
+    image: ollama/ollama:0.40.15@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+    restart: unless-stopped
+    environment: &ai # why these settings: app/readers/own_server.py
+      OLLAMA_NUM_PARALLEL: 1 # a processor is no faster with several pages at once; docker-compose.gpu.yml uses 3
+      OLLAMA_FLASH_ATTENTION: 1
+      OLLAMA_KV_CACHE_TYPE: q8_0
+      LLAMA_ARG_CACHE_RAM: 0
+    volumes: ["models:/root/.ollama"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+
+  # Downloads the model (3.3 GB) the first time, then finds it in the volume and ends. If it cannot, the app still starts
+  # and answers the 12 samples from saved readings.
+  model:
+    image: ollama/ollama:0.40.15@sha256:0e59999e0e8f9fd4e704bd788a89b7e4cad399367fb1365f8c102ac662288761
+    depends_on:
+      ollama: { condition: service_healthy }
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      MODEL: ${OLLAMA_MODEL:-qwen3-vl:4b-instruct}
+    entrypoint: ["/bin/sh", "-c"]
+    volumes: ["models:/models:ro"] # only to show how much has arrived
+    command:
+      - |
+        ollama show "$$MODEL" >/dev/null 2>&1 && exit 0
+        echo "Downloading $$MODEL, only this once"
+        ollama pull "$$MODEL" >/tmp/pull 2>&1 &
+        while kill -0 $$! 2>/dev/null; do
+          echo "  $$(du -sm /models | cut -f1) MB (the normal model has about 3300)"
+          sleep 10
+        done
+        wait $$! && echo "Model ready" && exit 0
+        tail -n 1 /tmp/pull
+        echo "No model: using the saved readings of the samples. Start again to retry."
+    logging: *logs
+
+volumes:
+  data: # invoices, results and history
+  models: # the AI model

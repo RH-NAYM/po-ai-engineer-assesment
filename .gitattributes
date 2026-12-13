@@ -1,0 +1,6 @@
+# Windows must not change the line ends of files that run on Linux, nor of the samples
+*.sh text eol=lf
+*.bat text eol=crlf
+*.pdf binary
+*.jpg binary
+*.png binary

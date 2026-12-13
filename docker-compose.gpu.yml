@@ -1,0 +1,10 @@
+# Added by docker-start when Docker can use an NVIDIA card:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  ollama:
+    environment:
+      OLLAMA_NUM_PARALLEL: ${MAX_RUNNING:-3} # pages read together
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]

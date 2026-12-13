@@ -32,7 +32,7 @@ def _models_folder():
 @contextmanager
 def running():
     """Points config.OLLAMA_URL at our own server. If it cannot start, the normal one is used, only slower."""
-    before = config.OLLAMA_URL
+    before, tuned = config.OLLAMA_URL, config.OLLAMA_TUNED
     program, models = shutil.which("ollama"), _models_folder()
     if not (config.OLLAMA_OWN_SERVER and config.READER in ("auto", "ollama") and program and models):
         yield
@@ -60,7 +60,7 @@ def running():
             log.warning("Could not start a model server for this app; using %s", before)
         yield
     finally:
-        config.OLLAMA_URL, config.OLLAMA_TUNED = before, False
+        config.OLLAMA_URL, config.OLLAMA_TUNED = before, tuned
         server.terminate()
         try:
             server.wait(timeout=10)

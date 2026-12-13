@@ -16,7 +16,8 @@ OLLAMA_URL = _env("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = _env("OLLAMA_MODEL", "qwen3-vl:4b-instruct")
 # true = start an Ollama of our own with faster settings (app/readers/own_server.py). false = use the one at OLLAMA_URL.
 OLLAMA_OWN_SERVER = _env("OLLAMA_OWN_SERVER", "true").lower() == "true" and "localhost:11434" in OLLAMA_URL
-OLLAMA_TUNED = False  # set while our own server is running
+# Set while our own server is running. In Docker the Ollama container already has those settings.
+OLLAMA_TUNED = _env("OLLAMA_TUNED", "false").lower() == "true"
 OLLAMA_TIMEOUT_S = int(_env("OLLAMA_TIMEOUT_S", "300"))
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
 GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-3.8-flash")

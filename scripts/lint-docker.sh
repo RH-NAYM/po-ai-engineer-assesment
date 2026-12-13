@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Checks the Docker files and the start scripts. Needs only Docker.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+docker run --rm -i hadolint/hadolint:v2.14.0 < Dockerfile
+docker run --rm -v "$PWD":/w:ro -w /w koalaman/shellcheck:v0.10.0 run.sh docker-start.sh scripts/*.sh
+docker compose config --quiet
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml config --quiet
+echo "OK"

@@ -1,5 +1,6 @@
 import logging
 import threading
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -8,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import config
-from .accounting import AccountingError
+from .accounting import AccountingError, Unreachable
 from .models import Invoice
 from .pipeline import NotAllowed, Pipeline
 from .readers import own_server
@@ -27,6 +28,16 @@ class Rejection(BaseModel):
     reason: str
 
 
+def send_again_at_start(pipeline, wait_s=30):
+    """After a power cut both programs start together, so accounting may need a moment. If it stays away, the app opens
+    anyway and the screen offers to send the records again."""
+    for _ in range(wait_s):
+        try:
+            return pipeline.send_again("system")
+        except Unreachable:
+            time.sleep(1)
+
+
 def create_app(pipeline=None):
     @asynccontextmanager
     async def lifespan(app):
@@ -37,7 +48,7 @@ def create_app(pipeline=None):
         with own_server.running():
             app.state.pipeline = Pipeline()
             if config.ACCOUNTING_WAS_RESET:
-                app.state.pipeline.send_again("system")
+                send_again_at_start(app.state.pipeline)
             app.state.pipeline.receive_folder(config.INBOX_DIR)
             app.state.pipeline.start_workers()
             if isinstance(app.state.pipeline.reader, OllamaReader):
