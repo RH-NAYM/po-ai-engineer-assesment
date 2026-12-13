@@ -148,7 +148,7 @@ def test_file_can_be_seen_before_it_is_run(pipeline):
     assert run(pipeline, 1)["status"] == "registered"  # a preview does not count as a reading
 
 
-@pytest.mark.parametrize("field, value, same", [("addressee", "株式会社サンプル商事", True), ("total", 1, False)])
+@pytest.mark.parametrize("field, value, same", [("addressee", "サンプル商事", True), ("total", 1, False)])
 def test_only_a_real_difference_warns_when_run_again(pipeline, field, value, same):
     add(pipeline, "03")
     doc = run(pipeline, 1)

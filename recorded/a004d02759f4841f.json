@@ -1,9 +1,9 @@
 {
  "file": "invoice_08.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 18.9,
- "input_tokens": 2994,
- "output_tokens": 435,
+ "seconds": 10.8,
+ "input_tokens": 3064,
+ "output_tokens": 363,
  "reading": {
   "supplier_name": "東京フーズ株式会社",
   "registration_no": "T3030003000303",

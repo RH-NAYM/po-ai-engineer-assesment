@@ -1,13 +1,13 @@
 {
  "file": "invoice_12.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 18.9,
- "input_tokens": 2994,
- "output_tokens": 435,
+ "seconds": 10.4,
+ "input_tokens": 3064,
+ "output_tokens": 345,
  "reading": {
   "supplier_name": "みらいITソリューションズ株式会社",
   "registration_no": "T5050005000505",
-  "addressee": "株式会社サンプル商事 経理部 御中",
+  "addressee": "株式会社サンプル商事",
   "invoice_number": "MIT-2026-014",
   "issue_date": "2026年2月10日",
   "due_date": "2026年3月31日",

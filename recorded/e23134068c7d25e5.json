@@ -1,9 +1,9 @@
 {
  "file": "invoice_11.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 10.6,
- "input_tokens": 2994,
- "output_tokens": 373,
+ "seconds": 9.8,
+ "input_tokens": 3064,
+ "output_tokens": 316,
  "reading": {
   "supplier_name": "有限会社佐藤商店",
   "registration_no": "T2020002000202",
@@ -23,7 +23,7 @@
     "description": "清掃用品一式",
     "quantity": "-",
     "unit": "式",
-    "unit_price": "-",
+    "unit_price": "34,500",
     "tax_rate": "-",
     "amount": "34,500"
    },
@@ -45,7 +45,7 @@
    }
   ],
   "total": "125,070",
-  "bank_details": "架空銀行 丸の内支店 普通 1234567",
+  "bank_details": "架空銀行 丸の内支店 普通1234567",
   "handwriting": []
  }
 }

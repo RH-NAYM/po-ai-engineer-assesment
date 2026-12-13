@@ -28,8 +28,14 @@ Set `AUTO_RUN=true` in `.env` to have every new invoice start by itself instead,
 | You have | What happens |
 |---|---|
 | [Ollama](https://ollama.com) with the model (`ollama pull qwen3-vl:4b-instruct`, 3.3 GB) | Invoices are read live on your machine |
+| Ollama on another machine | Set `OLLAMA_URL` in `.env`. Works, but reads one page at a time unless that server is set up for more |
 | No Ollama | The 12 samples use saved, unedited answers from that same model. Checks, registration and review still run live. A new file cannot be read and goes to a person |
 | A Gemini key | Set `READER=gemini` and `GEMINI_API_KEY` in `.env` (see `.env.example`) |
+
+**Speed.** While the app is open it runs its own copy of Ollama, with settings that read three pages together
+(`app/readers/own_server.py`). Your normal Ollama is not changed. On a laptop with a 6 GB graphics card one invoice takes
+about 12 seconds and three together 20 to 24. The model stays in graphics memory for 30 minutes after the last invoice;
+closing the app frees it. `OLLAMA_OWN_SERVER=false` switches this off.
 
 Results are kept in `data/`, so the next start reads only new files. The mock API forgets its invoices when it stops;
 the registered ones are sent to it again. `./run.sh --fresh` deletes everything and starts over.
@@ -64,7 +70,7 @@ Any file   ─▶ page images ─▶ AI reader ────────▶ text 
 | File | Job |
 |---|---|
 | `app/loader.py` | Any file to upright page images, second-reader text, coloured pen detection |
-| `app/readers/` | The AI readers behind one interface, the prompt, and joining or splitting pages (`pages.py`) |
+| `app/readers/` | The AI readers behind one interface, the prompt, the model server (`own_server.py`), and joining or splitting pages (`pages.py`) |
 | `app/normalize.py` | Printed text to dates and numbers: 令和8年, △30,000, 翌月末払い. Fills gaps the sums prove |
 | `app/partners.py` | Printed supplier to partner code |
 | `app/checks.py` | Every rule that can stop an invoice |

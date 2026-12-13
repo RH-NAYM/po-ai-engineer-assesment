@@ -62,16 +62,18 @@ Any file   ─▶ page images ─▶ AI reader ─▶ text as printed ─▶ dat
 
 | Reader | Fields correct | Seconds per invoice (average) | AI cost per 1,000 |
 |---|---|---|---|
-| **qwen3-vl 4B, local (chosen)** | **468 of 468** | **17** | **no fee** |
+| **qwen3-vl 4B, local (chosen)** | **468 of 468** | **13** | **no fee** |
 | Gemini 3.8 Flash | 467 of 468 | 22 | $10.30 from January 2027 |
 | Gemini 3.1 Flash-Lite | 449 of 468 | 5 | $1.27 |
 | qwen2.5-vl 3B, local | 437 of 468 | 15* | no fee |
 
-\* Measured before a memory setting that made the chosen model faster, so this one would be faster too.
+\* Measured before the settings described below, so this one would be faster too.
 
-All four got the same instructions and the same clean-up code. I later rewrote the instructions for unknown layouts and measured only the chosen model again: still 468, 2 seconds slower. One clean-up rule, dropping a unit price that only repeats a lump sum, fixed the local model's last 6 errors. I tuned the instructions and that rule on these same samples using the local model, so 468 is a best case, not a forecast, and the comparison leans its way. Flash-Lite's misses are all one habit: filling in "1" and repeating the amount on lump-sum rows.
+All four got the same instructions and the same clean-up code. I later rewrote the instructions for unknown layouts and measured only the chosen model again: still 468. One clean-up rule, dropping a unit price that only repeats a lump sum, fixed the local model's last 6 errors. I tuned the instructions and that rule on these same samples using the local model, so 468 is a best case, not a forecast, and the comparison leans its way. Flash-Lite's misses are all one habit: filling in "1" and repeating the amount on lump-sum rows.
 
 The local model runs on a 6 GB laptop graphics card, keeps invoices in-house, and is level with the best cloud model here. **Cost is not the reason:** cloud is cheap too. Gemini stays available through one setting if the client allows it. I used its free tier only because these samples are invented; free-tier data may be used by Google.
+
+**Making it fast enough to watch.** With three invoices running, each took 40 to 90 seconds. The time went into three places: the model server read one page at a time, it had to reload the model every three pages, and the model spent much of its answer repeating field names. The app now starts its own copy of the server that reads three pages together and keeps the model loaded, and asks for each table row as one short text. Three together now take 20 to 24 seconds, one alone 12. My first version of the short answer put amounts in the wrong column, and the second misread one character (梱), so I measured every version on all 468 fields before keeping one.
 
 **Invoices it has never seen.** New suppliers must not need new code, so I drew 16 files in layouts the samples do not have and ran them first *without* changing anything. Only 5 of 17 invoices ended as they should. The worst case was a PDF holding two invoices: one was registered and the other vanished without a warning. The fixes are general rules, not templates:
 
@@ -83,7 +85,7 @@ The local model runs on a 6 GB laptop graphics card, keeps invoices in-house, an
 | Set | Fields correct | Ended as it should | Wrong values registered |
 |---|---|---|---|
 | 17 invoices the rules were improved on: before | 337 of 924 | 5 | 17 (the lost invoice) |
-| The same 17: after | 918 of 924 | 17 | 0 |
+| The same 17: after | 923 of 924 | 17 | 0 |
 | 7 more layouts, drawn afterwards, first run | 488 of 498 | 4; the other 3 were held without need | 0 |
 
 The last row is the honest one. I then fixed two causes of those three holds, so it cannot be used as a blind test again. No system reads every invoice. What I aimed for is that **a reading failure costs someone a minute and never causes a wrong booking**: whatever cannot be read opens as a form beside the page, to be typed in.
@@ -115,6 +117,7 @@ No check asks the AI about its own work. Each compares the reading with somethin
 | Supplier: registration number *and* name must point to the same partner | Wrong supplier | Either one alone can be misread. |
 | Duplicates: near-identical numbers, or same supplier, date and total | Paying twice | The API only refuses an *exact* number. One misread character would pass. |
 | Coloured pen found by plain image analysis | Notes the AI ignored | It does not rely on the AI mentioning them. |
+| Rows: an amount must be printed on the same row as its item | Two rows that swapped numbers | The sums still agree. Found by damaging scans on purpose. |
 | Blank quantity or unit price on an ordinary row | Dropped values | No sum notices a missing quantity. |
 | Values worked out rather than printed: a due date from "end of next month", prices with tax, another currency | A correct calculation from a wrong understanding | The sums agree either way, so a person looks. |
 
@@ -122,15 +125,17 @@ Then I tried to break it. I made 24 badly damaged copies of the samples (shrunk,
 
 | Copies | Fields read correctly | Held for a person | Wrong values registered |
 |---|---|---|---|
-| Poor | 445 of 468 | 9 of 12 | 0 |
-| Very bad | 285 of 468 | 12 of 12 | 0 |
+| Poor | 427 of 468 | 8 of 12 | 2 (item names) |
+| Very bad | 242 of 468 | 12 of 12 | 0 |
 
-When reading gets worse, more invoices are held, and wrong values do not get in. The instructions for unknown layouts have a price: the earlier, narrower ones read these damaged copies better (458 and 326) but let one wrong character through. On scans, item names are still not cross-checked; in digital PDFs they are compared with the embedded text.
+When reading gets worse, more invoices are held. The two values that got in are misread characters in item names (業務用 as 薬務用); every amount, date and supplier was right. On scans, item names are not cross-checked, because the second reader misreads such characters too; in digital PDFs they are compared with the embedded text. Reading unknown layouts and the shorter, faster answer have a price here: my first, narrower instructions read more of these damaged copies (458 and 326).
+
+This test also stopped a mistake of mine. After the speed change it showed a poor scan on which the model had given one row the quantity and amount of the next. The total was still right, so every sum agreed and it would have been registered. The second reader now also checks that each amount is printed beside its own item.
 
 **A case where the AI got it wrong**
 
 - **The handwritten "→ 3/15 に変更" on invoice 08.** The local model read "3,75", the older one "3,515", and both Gemini models lost everything but the "5". This is why handwriting always goes to a person.
-- **Loading all 12 at once crashed my laptop.** The AI wrote the parallel reading, and its tests passed. The full run then used up all memory: the model server keeps about 430 MB per page in case it is needed again, and it never is. I now release the model every three pages, and measured memory over a full run.
+- **Loading all 12 at once crashed my laptop.** The AI wrote the parallel reading, and its tests passed. The full run then used up all memory: the model server keeps about 430 MB per page in case it is needed again, and it never is. The app now runs its own copy of the server with that switched off. If it has to use the normal one, it releases the model every three pages.
 - **My own instructions caused errors.** I allowed `null` for empty cells, and the local model began leaving out quantities that were clearly printed. Totals still added up, so nothing would have flagged it. I now require an explicit "-", and I added the blank-quantity check.
 
 ## 6. Integrating with the accounting system
@@ -165,11 +170,11 @@ Assumptions: $1 = ¥150, staff time ¥2,000 an hour, 5 minutes to type an invoic
 
 - **Cost per invoice** (and what makes it up): about ¥24, nearly all of it people. If 30% are held, that is 0.3 × 2 minutes = ¥20. A ¥150,000 computer with a graphics card over three years adds about ¥4. Electricity is well under ¥1. With Gemini 3.8 Flash instead of the computer, the AI part is about ¥1.50 (1,584 tokens in, 1,058 out, at January 2027 prices).
 - **Monthly cost at 1,000 invoices per month**: about ¥24,000 (10 hours of review plus the computer), compared with about ¥167,000 for typing them all (83 hours). In the samples 42% were held, but they look chosen to include hard cases; at 42% the total is about ¥32,000. The real rate is the first number to measure in a trial.
-- **Processing time per invoice**: 10 to 20 seconds for one page, 49 for two pages with 26 rows, 109 for three pages with 66 rows. On average 17 seconds, so 1,000 invoices take about 5 hours on one machine. The 12 samples take about 4 minutes from start to finish. With three running together each one shows a longer time, often 30 to 60 seconds, because they share one graphics card.
+- **Processing time per invoice**: about 12 seconds for one page, 33 for two pages with 26 rows, 57 for three pages with 66 rows. Three one-page invoices together take 20 to 24 seconds, so about 7.5 each, and 1,000 take a little over 2 hours on one laptop. A page with more than about 40 rows needs a second, slower try (one with 60 rows took 3.5 minutes). The first invoice after half an hour without any waits about 6 seconds longer while the model loads.
 - **Where this breaks first**:
   1. *Too many holds.* Red company seals are common on real Japanese invoices, and the pen check would treat them as handwriting. These samples have none. I would teach it to recognise seals before going live.
   2. *Black pen.* The colour check cannot see it, so only the AI would notice such a note.
-  3. *Month-end peaks.* Three invoices are handled at once, but one graphics card still sets the pace. 500 in one day take about 2.5 hours. A second machine, or Gemini if allowed, shortens that.
+  3. *Month-end peaks.* Three invoices are handled at once, but one graphics card still sets the pace. 500 in one day take a little over an hour. A second machine, or Gemini if allowed, shortens that.
   4. *Layouts stranger than mine.* I drew the 24 test invoices myself, so real ones will hold surprises. The expected result is a hold, not a wrong booking, but many holds would cost the time this is meant to save.
   5. *Very long files.* More than 30 pages are refused and go to a person.
 - **How you would find out if something was registered incorrectly**:

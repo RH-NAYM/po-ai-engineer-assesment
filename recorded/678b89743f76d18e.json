@@ -1,9 +1,9 @@
 {
  "file": "invoice_10.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 10.6,
- "input_tokens": 2899,
- "output_tokens": 378,
+ "seconds": 9.8,
+ "input_tokens": 2969,
+ "output_tokens": 325,
  "reading": {
   "supplier_name": "新星ロジスティクス株式会社",
   "registration_no": "T9090009000909",
@@ -23,7 +23,7 @@
     "description": "倉庫保管料(1月分)",
     "quantity": "-",
     "unit": "式",
-    "unit_price": "-",
+    "unit_price": "120,000",
     "tax_rate": "-",
     "amount": "120,000"
    },

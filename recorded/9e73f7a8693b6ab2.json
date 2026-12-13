@@ -1,9 +1,9 @@
 {
  "file": "invoice_06.jpg",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 10.6,
- "input_tokens": 2954,
- "output_tokens": 374,
+ "seconds": 9.7,
+ "input_tokens": 3024,
+ "output_tokens": 312,
  "reading": {
   "supplier_name": "ヤマダ製作所",
   "registration_no": "T1010001000101",

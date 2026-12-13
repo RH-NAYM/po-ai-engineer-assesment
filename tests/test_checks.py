@@ -97,3 +97,14 @@ def test_fractional_quantity_survives_in_the_description(clean):
     clean.lines[0].quantity, clean.lines[0].unit = 1.5, "時間"
     line = build_payload(clean)["lines"][0]
     assert line["quantity"] is None and "1.5時間" in line["description"]
+
+
+@pytest.mark.parametrize("cell", ["\t", "\x1e"])  # digital PDF, scan
+def test_an_amount_printed_beside_another_item_is_found(clean, cell):
+    first, second = clean.lines[:2]
+    page = "\n".join(cell.join([line.description, f"{line.amount:,}"]) for line in (first, second))
+    mixed = clean.model_copy(update={"lines": [
+        first.model_copy(update={"amount": second.amount}), second.model_copy(update={"amount": first.amount}), *clean.lines[2:]
+    ]})
+    assert ("ROW_MIXED", "review") not in codes(clean, page_text=page)
+    assert ("ROW_MIXED", "review") in codes(mixed, page_text=page)

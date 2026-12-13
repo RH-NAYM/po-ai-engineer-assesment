@@ -20,7 +20,7 @@ from app import config, partners
 from app.checks import Context, run_checks
 from app.loader import has_coloured_ink, load_pages, ocr
 from app.normalize import to_invoice
-from app.readers import ReaderError, choose_reader
+from app.readers import ReaderError, choose_reader, own_server
 
 from .evaluate import compare
 
@@ -75,4 +75,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with own_server.running():
+        main()

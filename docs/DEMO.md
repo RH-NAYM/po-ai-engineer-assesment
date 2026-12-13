@@ -1,7 +1,7 @@
 # Demo script (under 3 minutes)
 
 Before recording: run `./run.sh --fresh`, press the play button on every invoice except 11 and 12, three at a time, and
-wait until the headline says "5 invoices need your decision" (about 4 minutes with the local model). Have `samples/new_invoice.pdf` and `samples/formats/12_two_invoices.pdf` ready to drag.
+wait until the headline says "5 invoices need your decision" (about 2 minutes with the local model). Have `samples/new_invoice.pdf` and `samples/formats/12_two_invoices.pdf` ready to drag.
 
 | Time | Show | Say |
 |---|---|---|
@@ -13,7 +13,7 @@ wait until the headline says "5 invoices need your decision" (about 4 minutes wi
 | 1:30 | Switch to 日本語, open ¥334,400 (duplicate) | "Staff work in Japanese. This is the double payment the CEO worried about: a scan of an invoice we already had as a PDF. It was never sent." Press 却下. |
 | 1:55 | Switch to English, open ¥147,497 (total) | "The supplier's total is one yen off. Accounting would refuse it, so a person agrees the amount first." |
 | 2:10 | ¥214,280 (unknown supplier) | "Not in the supplier list. We don't guess. Once it is added, Check again picks it up." |
-| 2:25 | Section 5 of `SUBMISSION.md` | "I also damaged 24 copies of the samples. No wrong amount got through. When reading gets worse, more invoices are held." |
+| 2:25 | Section 5 of `SUBMISSION.md` | "I also damaged 24 copies of the samples. No wrong amount, date or supplier got through. When reading gets worse, more invoices are held." |
 
 ## Screenshots
 

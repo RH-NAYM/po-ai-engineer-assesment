@@ -13,7 +13,7 @@ from pathlib import Path
 from app import config
 from app.loader import load_pages
 from app.normalize import squash, to_invoice
-from app.readers import ReaderError
+from app.readers import ReaderError, own_server
 from app.readers.gemini import GeminiReader
 from app.readers.ollama import OllamaReader
 from app.readers.recorded import RecordedReader, path_for
@@ -66,4 +66,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with own_server.running():
+        main()

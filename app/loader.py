@@ -53,7 +53,27 @@ def _run_ocr(image, find_lines=True):
 
 
 def ocr(image):
-    return "\n".join(_run_ocr(image).txts or ())
+    return _scan_rows(_run_ocr(image))
+
+
+def _scan_rows(result):
+    """What OCR found, one printed row per line. Cells are separated by \\x1e, not by a tab: tabs mark the exact text of a
+    digital PDF. The slope of the writing is taken out first, or a tilted scan would mix neighbouring rows."""
+    if not result.txts:
+        return ""
+    boxes = np.asarray(result.boxes, dtype=float)
+    along = boxes[:, 1] - boxes[:, 0]
+    long = along[:, 0] >= np.median(along[:, 0])
+    slope = np.median(along[long, 1] / np.maximum(along[long, 0], 1))
+    middle = boxes.mean(axis=1)
+    heights = middle[:, 1] - slope * middle[:, 0]
+    line_height = np.median(boxes[:, 3, 1] - boxes[:, 0, 1])
+    rows = []
+    for i in np.argsort(heights):
+        if not rows or heights[i] - rows[-1][0] > line_height / 2:
+            rows.append((heights[i], []))
+        rows[-1][1].append((middle[i, 0], result.txts[i]))
+    return "\n".join("\x1e".join(text for _, text in sorted(cells)) for _, cells in rows)
 
 
 def _upright(image, result):
@@ -180,7 +200,7 @@ def _page(image, text, could_have_pen=True, preview=False):
         turned = _upright(image, result)
         if turned is not image:
             image, result = turned, _run_ocr(turned)
-        text = "\n".join(result.txts or ())
+        text = _scan_rows(result)
     return Page(image=image, text=text, text_source=source, has_ink=could_have_pen and has_coloured_ink(image))
 
 

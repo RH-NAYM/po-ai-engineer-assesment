@@ -1,9 +1,9 @@
 {
  "file": "invoice_01.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 19.9,
- "input_tokens": 2899,
- "output_tokens": 442,
+ "seconds": 17.7,
+ "input_tokens": 2969,
+ "output_tokens": 360,
  "reading": {
   "supplier_name": "株式会社山田製作所",
   "registration_no": "T1010001000101",

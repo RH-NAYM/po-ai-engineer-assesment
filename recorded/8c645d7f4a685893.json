@@ -1,13 +1,13 @@
 {
  "file": "invoice_09.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 10.6,
- "input_tokens": 2899,
- "output_tokens": 372,
+ "seconds": 9.6,
+ "input_tokens": 2969,
+ "output_tokens": 318,
  "reading": {
   "supplier_name": "大阪機械工業株式会社",
   "registration_no": "T4040004000404",
-  "addressee": "株式会社サンプル商事",
+  "addressee": "株式会社サンプル商事 経理部 御中",
   "invoice_number": "OSK-26-0128",
   "issue_date": "2026年1月28日",
   "due_date": "2026年2月20日",

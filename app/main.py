@@ -1,4 +1,5 @@
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -10,6 +11,8 @@ from . import config
 from .accounting import AccountingError
 from .models import Invoice
 from .pipeline import NotAllowed, Pipeline
+from .readers import own_server
+from .readers.ollama import OllamaReader
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -27,13 +30,19 @@ class Rejection(BaseModel):
 def create_app(pipeline=None):
     @asynccontextmanager
     async def lifespan(app):
-        app.state.pipeline = pipeline or Pipeline()
-        if pipeline is None:
+        if pipeline is not None:
+            app.state.pipeline = pipeline
+            yield
+            return
+        with own_server.running():
+            app.state.pipeline = Pipeline()
             if config.ACCOUNTING_WAS_RESET:
                 app.state.pipeline.send_again("system")
             app.state.pipeline.receive_folder(config.INBOX_DIR)
             app.state.pipeline.start_workers()
-        yield
+            if isinstance(app.state.pipeline.reader, OllamaReader):
+                threading.Thread(target=app.state.pipeline.reader.warm_up, daemon=True).start()
+            yield
 
     app = FastAPI(title="Invoice intake", lifespan=lifespan)
 

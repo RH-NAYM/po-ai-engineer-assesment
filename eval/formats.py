@@ -19,7 +19,7 @@ import accounting_api
 from app import config
 from app.accounting import AccountingClient
 from app.pipeline import Pipeline
-from app.readers import choose_reader
+from app.readers import choose_reader, own_server
 
 from .evaluate import compare
 
@@ -64,4 +64,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with own_server.running():
+        main()

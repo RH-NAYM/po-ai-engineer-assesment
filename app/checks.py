@@ -8,6 +8,7 @@ An invoice with no findings is registered automatically. Anything else waits for
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from difflib import SequenceMatcher
 
 from . import config, partners
 from .accounting import TAX_CODES, api_tax
@@ -61,6 +62,7 @@ def run_checks(invoice: Invoice, ctx: Context) -> list[Finding]:
     _duplicates(invoice, ctx, block, review)
     _handwriting(invoice, ctx, review)
     _second_reader(invoice, ctx, review)
+    _mixed_rows(invoice, ctx, review)
     _bank_account(invoice, ctx, review)
     _converted(invoice, ctx, block, review)
     if invoice.addressee and squash(config.OUR_COMPANY) not in squash(invoice.addressee):
@@ -373,6 +375,39 @@ def _second_reader(invoice, ctx, review):
         worked_out = where == "due_date" and invoice.due_terms
         if value and value == getattr(before, where) and value not in page_dates and not worked_out:
             unconfirmed(where, *REQUIRED[where], value)
+
+
+def _mixed_rows(invoice, ctx, review):
+    """The AI can give one row the numbers of another. The sums still agree, so only the printed row shows it: the row
+    with this amount names another line's product."""
+    if invoice.tax_included:  # the amounts were worked out, so they are not on the page
+        return
+    before = ctx.original or invoice
+    rows = [re.split(r"[\t\x1e]", row) for row in ctx.page_text.split("\n")]
+    rows = [[squash(cell) for cell in row] for row in rows if len(row) > 1]
+    names = [squash(line.description) for line in invoice.lines]
+
+    def alike(name, row):
+        return max(SequenceMatcher(None, name, cell).ratio() for cell in row)
+
+    for i, line in enumerate(invoice.lines):
+        if not names[i] or line.amount is None or line not in before.lines:
+            continue
+        amount = str(abs(line.amount))
+        printed = [row for row in rows if any(re.sub(r"\D", "", cell) == amount for cell in row)]
+        own = max((alike(names[i], row) for row in printed), default=1)
+        if own > 0.7:
+            continue
+        others = [name for name in names if name and name != names[i]]
+        if any(alike(name, row) > max(0.6, own + 0.3) for name in others for row in printed):
+            review(
+                "ROW_MIXED",
+                f"lines.{i}.amount",
+                f"Line {i + 1}: on the page, {line.amount:,} stands beside another item than {line.description}. "
+                "Compare the rows with the image.",
+                f"明細{i + 1}行目：画像では {line.amount:,} は「{line.description}」ではなく別の品名の行にあります。"
+                "画像と見比べてください。",
+            )
 
 
 def _bank_account(invoice, ctx, review):

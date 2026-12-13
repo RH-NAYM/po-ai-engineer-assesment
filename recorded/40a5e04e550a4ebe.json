@@ -1,13 +1,13 @@
 {
  "file": "invoice_03.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 14.0,
- "input_tokens": 2899,
- "output_tokens": 550,
+ "seconds": 12.0,
+ "input_tokens": 2969,
+ "output_tokens": 431,
  "reading": {
   "supplier_name": "東京フーズ株式会社",
   "registration_no": "T3030003000303",
-  "addressee": "株式会社サンプル商事 経理部 御中",
+  "addressee": "株式会社サンプル商事",
   "invoice_number": "TF-2026-0115",
   "issue_date": "2026年1月15日",
   "due_date": "2026年2月15日",

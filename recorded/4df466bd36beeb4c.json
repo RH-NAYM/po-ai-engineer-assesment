@@ -1,9 +1,9 @@
 {
  "file": "invoice_02.pdf",
  "reader": "local: qwen3-vl:4b-instruct",
- "seconds": 48.8,
- "input_tokens": 5798,
- "output_tokens": 2097,
+ "seconds": 33.2,
+ "input_tokens": 5938,
+ "output_tokens": 1543,
  "reading": {
   "supplier_name": "大阪機械工業株式会社",
   "registration_no": "T4040004000404",
